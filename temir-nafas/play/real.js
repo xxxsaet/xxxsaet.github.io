@@ -30,12 +30,20 @@ for(const[k,n]of[["poly",3],["box",7],["prism",4],["cyl",8],["geom",11],["sph",5
 let TERM=null;const TGT={value:new T.Vector4(1,1,1,0)};
 function terMat(){if(TERM)return TERM;const tS=txl("sd",1),tD=txl("dt",1),tC=txl("dc",1),tR=txl("rk",1),tRn=txl("rkn",0,1);const m=TERM=new T.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0,envMapIntensity:.6,map:txl("gr",1),normalMap:txl("dtn",0,1),normalScale:new T.Vector2(1.1,1.1)});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tN:{value:NOISE},tD:{value:tD},tS:{value:tS},tR:{value:tR},tC:{value:tC},tRn:{value:tRn},uTG:TGT});
  s.vertexShader=s.vertexShader.replace("#include <common>",VS1).replace("#include <begin_vertex>",VSQ).replace("#include <beginnormal_vertex>",VSN);
- s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\nvarying vec4 vMR;varying vec3 vWN,vWQ;uniform sampler2D tN,tD,tS,tR,tRn,tC;uniform vec4 uTG;vec4 W4;float Wc;").replace("#include <map_fragment>",`vec2 p=vWQ.xz;float n1=texture2D(tN,p*.012).r,n2=texture2D(tN,p*.055).g,n3=texture2D(tN,p*.31).r;float far=smoothstep(8.,70.,length(vWQ-cameraPosition));
-  vec3 G=mix(texture2D(map,p*.36).rgb,texture2D(map,p*.083).rgb,.25+.55*far),D=mix(texture2D(tD,p*.33).rgb,texture2D(tD,p*.071).rgb,.25+.5*far),S=mix(texture2D(tS,p*.30).rgb,texture2D(tS,p*.067).rgb,.25+.5*far),K=mix(texture2D(tR,p*.13+vWQ.y*.05).rgb,texture2D(tR,p*.041).rgb,.3+.4*far),C=texture2D(tC,p*.21).rgb*vec3(.37,.36,.335);
-  G=mix(G,G*vec3(.52,.78,.42),.55+.35*n1);G*=.62+.62*n2;{float mc=texture2D(tN,p*.0042+.3).g*.6+n1*.4;G*=mix(vec3(.66,.80,.56),vec3(1.24,1.10,.94),smoothstep(.34,.66,mc));}D*=.62+.5*n2;S*=1.02+.3*n2;K=mix(K,vec3(dot(K,vec3(.33))),.45)*1.55;
+ s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\nvarying vec4 vMR;varying vec3 vWN,vWQ;uniform sampler2D tN,tD,tS,tR,tRn,tC;uniform vec4 uTG;vec4 W4;float Wc;").replace("#include <map_fragment>",`vec2 p=vWQ.xz;
+#define SG(t,k) texture2D(t,p*k).rgb
+#define SK(t,k,Y) texture2D(t,p*k+vWQ.y*Y).rgb
+  float n1=texture2D(tN,p*.012).r,n2=texture2D(tN,p*.055).g,n3=texture2D(tN,p*.31).r,mc=texture2D(tN,p*.0042+.3).g*.6+n1*.4;float far=smoothstep(8.,70.,length(vWQ-cameraPosition));
   W4=vec4(vColor.rgb,vMR.x);Wc=vMR.y;vec4 hb=W4+vec4(.0,.35*(n2-.5)+.5*(n3-.5),.25*(n3-.5),.35*(n2-.5)+.3*(n3-.5))*step(.004,W4)*(1.-W4*.6);float mx=max(max(hb.x,hb.y),max(hb.z,hb.w));vec4 w=max(hb-mx+.18,0.);w/=max(dot(w,vec4(1.)),.001);
-  vec3 al=G*w.x+D*w.y+S*w.z+K*w.w;float cc=smoothstep(.42,.58,Wc+.3*(n3-.5));al=mix(al,C,cc);al=mix(al,dot(al,vec3(.3,.59,.11))*uTG.rgb,uTG.w);W4=w;Wc=cc;diffuseColor.rgb=al*(.8+.4*n1);diffuseColor.rgb*=mix(1.,.42,smoothstep(.75,.12,vWQ.y)*step(vWQ.y,.8)*vMR.w);`)
-  .replace("#include <color_fragment>","").replace("#include <normal_fragment_maps>",`{vec2 p2=vWQ.xz;vec3 mp=mix(texture2D(normalMap,p2*.33).xyz,texture2D(tRn,p2*.13+vWQ.y*.05).xyz,W4.w)*2.-1.;mp.xy*=mix(1.4,1.1,W4.w)*(1.-.6*Wc);normal=normalize(normal+(viewMatrix*vec4(mp.x,0.,-mp.y,0.)).xyz*.8);}`)
+  float cc=smoothstep(.42,.58,Wc+.3*(n3-.5));vec3 al=vec3(0.);
+  // faqat kerakli qatlamlar o'qiladi
+  if(cc<.996){
+   if(w.x>.004){vec3 G=mix(SG(map,.36),SG(map,.083),.25+.55*far);G=mix(G,G*vec3(.52,.78,.42),.55+.35*n1);G*=.62+.62*n2;G*=mix(vec3(.66,.80,.56),vec3(1.24,1.10,.94),smoothstep(.34,.66,mc));al+=G*w.x;}
+   if(w.y>.004)al+=mix(SG(tD,.33),SG(tD,.071),.25+.5*far)*(.62+.5*n2)*w.y;
+   if(w.z>.004)al+=mix(SG(tS,.30),SG(tS,.067),.25+.5*far)*(1.02+.3*n2)*w.z;
+   if(w.w>.004){vec3 K=mix(SK(tR,.13,.05),SG(tR,.041),.3+.4*far);al+=mix(K,vec3(dot(K,vec3(.33))),.45)*1.55*w.w;}}
+  if(cc>.004)al=mix(al,SG(tC,.21)*vec3(.37,.36,.335),cc);al=mix(al,dot(al,vec3(.3,.59,.11))*uTG.rgb,uTG.w);W4=w;Wc=cc;diffuseColor.rgb=al*(.8+.4*n1);diffuseColor.rgb*=mix(1.,.42,smoothstep(.75,.12,vWQ.y)*step(vWQ.y,.8)*vMR.w);`)
+  .replace("#include <color_fragment>","").replace("#include <normal_fragment_maps>",`{vec2 p2=vWQ.xz;vec3 mp=vec3(0.);if(W4.w<.996)mp+=texture2D(normalMap,p2*.33).xyz*(1.-W4.w);if(W4.w>.004)mp+=texture2D(tRn,p2*.13+vWQ.y*.05).xyz*W4.w;mp=mp*2.-1.;mp.xy*=mix(1.4,1.1,W4.w)*(1.-.6*Wc);normal=normalize(normal+(viewMatrix*vec4(mp.x,0.,-mp.y,0.)).xyz*.8);}`)
   .replace("#include <roughnessmap_fragment>","float roughnessFactor=mix(.97,.45,smoothstep(.55,.12,vWQ.y)*step(vWQ.y,.8)*vMR.w);")};m.customProgramCacheKey=()=>"ter";return m}
 /* ---------- barglar ---------- */
 let LEAF=null;const WIND={value:0};

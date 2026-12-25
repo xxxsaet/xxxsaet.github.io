@@ -20,7 +20,9 @@
   <div id="obj"><b id="ot"></b><span id="od"></span></div>
   <div id="vit"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 17C5 9 10 4 17 4s11 5 11 11v3l-4 2v5l-6 3h-5l-1-6-7-1z"/><path class="v" d="M15 13h11v5l-9 2-3-3z"/></svg><div><div id="hp"></div><div id="nd"></div><div id="armb" hidden><i id="arm"></i></div></div></div>
   <div id="amm"><b id="am"></b><span id="amx"></span><small><span id="wpn"></span><em id="medn"></em></small></div>
+  <div id="wb"></div>
   <div id="feed" hidden></div>
+  <div id="kc" aria-live="polite"></div>
   <div id="scope" hidden><i></i><i></i></div>
   <div id="cross"><i></i><i></i><i></i><i></i></div><div id="hm"><i></i><i></i><i></i><i></i></div>
   <div id="dmg"></div><div id="use" hidden><b>E</b><span></span></div>
@@ -30,7 +32,7 @@
 <div id="touch" hidden>
   <div id="stick"><i></i></div>
   <button id="t-fire" aria-label="Otish"><svg viewBox="0 0 40 40"><path d="M16 34V16l4-10 4 10v18zM16 28h8"/></svg></button>
-  <button id="t-aim">Nishon</button><button id="t-jump">Sakrash</button><button id="t-slide">Sirpanish</button><button id="t-nade">Granata</button><button id="t-rel">O‘qlash</button><button id="t-gun">Qurol</button><button id="t-cam">Kamera</button><button id="t-med" hidden>Dori</button><button id="t-use" hidden></button>
+  <button id="t-aim" aria-label="Nishon"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="10"/><path d="M20 4v9M20 27v9M4 20h9M27 20h9"/><circle class="f" cx="20" cy="20" r="1.8"/></svg></button><button id="t-jump" aria-label="Sakrash"><svg viewBox="0 0 40 40"><path d="M10 20l10-10 10 10M20 11v17"/><path d="M9 34h22"/></svg></button><button id="t-slide" aria-label="Sirpanish"><svg viewBox="0 0 40 40"><circle class="f" cx="11.5" cy="12.5" r="3.6"/><path d="M12 19l6 8 9 .5 7 4.500M15 22.500l8-3M6 33.500h17"/></svg></button><button id="t-nade" aria-label="Granata"><svg viewBox="0 0 40 40"><path d="M12 23c0-6 3-9 8-9s8 3 8 9-3 12-8 12-8-6-8-12zM16.500 14V9h7v5M23.500 9l6 2.500 1.500 8M12.500 22h15M13.500 28.500h13"/><circle cx="12.500" cy="8" r="3.200"/></svg></button><button id="t-rel" aria-label="O‘qlash"><svg viewBox="0 0 40 40"><path d="M16 12h9l2 5v13H16z M19 17v9M23.500 17v9"/><path d="M32 13a15 15 0 1 0 2.500 10M33 6v7.500h-7.500"/></svg></button><button id="t-cam" aria-label="Kamera"><svg viewBox="0 0 40 40"><path d="M5 13h7l3-4h10l3 4h7v19H5z"/><circle cx="20" cy="22" r="6"/></svg></button><button id="t-med" aria-label="Dori" hidden><svg viewBox="0 0 40 40"><path d="M15.500 8h9v7.500H32v9h-7.500V32h-9v-7.500H8v-9h7.500z"/></svg></button><button id="t-use" hidden></button>
 </div>
 
 <main id="ui">
@@ -49,7 +51,7 @@
   </section>
   <section id="s-map" class="sheet" hidden><header><h2>100 missiya</h2><span class="cr"></span><button class="back">Orqaga</button></header><div id="chs"></div></section>
   <section id="s-maps" class="sheet" hidden><header><h2>Xaritalar</h2><span class="cr"></span><button class="back">Orqaga</button></header><div id="mps"></div></section>
-  <section id="s-mbrief" class="card" hidden><img id="mbi" alt=""><h2 id="mbn"></h2><p id="mbt"></p><div class="row" id="mbr"></div></section>
+  <section id="s-mbrief" class="card" hidden><img id="mbi" alt=""><h2 id="mbn"></h2><p id="mbt"></p><div class="dfs"></div><p class="dfd"></p><div class="row" id="mbr"></div></section>
   <section id="s-char" hidden><header><h2>Askar</h2><button class="back">Orqaga</button></header><div id="chl"></div></section>
   <section id="s-gun" hidden><header><h2>Qurollar</h2><button id="g-ok" class="main">Tayyor</button></header><div id="gtb"></div><div id="gls"></div><div id="gin"><h3 id="gnm"></h3><p id="gds"></p><div id="gst"></div></div></section>
   <section id="s-shop" class="sheet" hidden><header><h2>Ustaxona</h2><span class="cr"></span><button class="back">Orqaga</button></header><p>Yaxshilanishlar hamma rejimda ham ishlaydi. Temir dushmanlardan tushadi.</p><div id="ups"></div></section>
@@ -59,7 +61,10 @@
     <label class="set">Uchinchi shaxs kamerasi (yelka ortidan)<input id="cam3" type="checkbox"></label>
     <label class="set">Telefonda doim yonbosh (albom)<input id="land" type="checkbox"></label>
     <label class="set">Telefonda avtomatik otish<input id="auto" type="checkbox"></label>
-    <h3>Kompyuterda boshqarish</h3><div id="keys"></div></section>
+    <div class="set"><span>Botlar darajasi (xaritalar va cheksiz rejim)<small class="dfd"></small></span><div class="dfs"></div></div>
+    <p id="dev"></p>
+    <h3>Kompyuterda boshqarish</h3><div id="keys"></div>
+    <details id="crd"><summary>Mualliflar</summary></details></section>
   <section id="s-brief" class="card" hidden><small id="brk"></small><h2 id="brn"></h2><p id="brt"></p><ul id="brs"></ul><div class="row"><button id="b-go" class="main">Boshlash</button><button class="back">Orqaga</button></div></section>
   <section id="s-perk" class="wide" hidden><h2 id="pkh"></h2><p>Bittasini tanlang</p><div id="pks"></div></section>
   <section id="s-pause" class="card" hidden><h2>Pauza</h2><div class="row col"><button id="b-res" class="main">Davom etish</button><button id="b-re">Qaytadan boshlash</button><button id="b-pgun">Qurollar</button><button id="b-pset">Sozlamalar</button><button id="b-quit">Chiqish</button></div></section>
@@ -71,6 +76,8 @@
 <script src="real.js"></script>
 <script src="models.js"></script>
 <script src="rig.js"></script>
+<script src="guns.js"></script>
+<script src="hands.js"></script>
 <script src="fp.js"></script>
 <script src="level.js"></script>
 <script src="world.js"></script>
