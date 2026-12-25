@@ -1,0 +1,69 @@
+:root{color-scheme:light;--ink:#0c2c3d;--snow:#fff;--red:#e63a26;--ice:#d5eaf3;--mid:#4a6a7b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#cfe4ee;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2,h3{font-family:"Russo One",Rubik,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+#frost,#hurt{position:fixed;inset:0;pointer-events:none;opacity:0}
+#frost{background:radial-gradient(ellipse at center,transparent 42%,rgba(222,243,255,.75) 78%,#fff 100%)}
+#hurt{background:radial-gradient(ellipse at center,transparent 50%,rgba(220,30,15,.75))}
+button{font:500 16px Rubik,system-ui,sans-serif;color:var(--ink);background:var(--snow);border:0;border-radius:8px;min-height:46px;padding:10px 20px;cursor:pointer}
+button:hover{background:var(--ice)}button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.main{background:var(--red);color:#fff}.main:hover{background:#c42d1b}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+#ui{position:fixed;inset:0;pointer-events:none}#ui>*{pointer-events:auto}
+#s-home{position:absolute;left:max(6vw,20px);bottom:max(7vh,24px);right:20px;max-width:600px}
+#s-home h1{font-size:clamp(46px,9vw,104px);color:var(--ink)}
+#s-home p{font-size:18px;margin:12px 0 0;max-width:32em;color:var(--ink)}
+#s-home .row button:not(.main){box-shadow:0 2px 0 rgba(12,44,61,.18)}
+.sheet{position:absolute;inset:0;overflow-y:auto;background:var(--snow);padding:0 max(4vw,16px) 40px}
+.sheet header{position:sticky;top:0;z-index:2;background:var(--snow);display:flex;align-items:center;gap:16px;padding:max(16px,env(safe-area-inset-top)) 0 14px}
+.sheet h2{font-size:34px;flex:1}.sheet h3{font-size:22px;margin:32px 0 12px}
+.sheet .back{background:var(--ink);color:#fff}
+.coins,.seccount{font-weight:700;white-space:nowrap}
+.ch{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:16px;align-items:center;padding:18px;margin-bottom:8px;border-radius:12px;color:#fff}
+.ch h3{margin:0;font-size:22px}.ch p{margin:4px 0 0;font-size:14px}
+.ms{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+.ms button{padding:4px 0;min-height:54px;font:20px "Russo One",Rubik,sans-serif;line-height:1.1}
+.ms small{display:block;font:14px Rubik;letter-spacing:1px;color:var(--red);height:16px}
+.ms .cur{background:var(--red);color:#fff}.ms button:disabled{opacity:.42}
+.up{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:16px 0;border-top:1px solid var(--ice);max-width:760px}
+.up b{font-size:18px}.up span{grid-column:1;color:var(--mid)}.up button{grid-column:2;grid-row:1/4;background:var(--ink);color:#fff;min-width:120px}
+.pips{grid-column:1;display:flex;gap:4px}.pips i{width:34px;height:8px;background:var(--ice);border-radius:2px}.pips .on{background:var(--red)}
+#diary p{max-width:42em;margin:0 0 12px;padding:14px 18px;background:var(--ice);border-radius:10px}
+.card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 32px));max-height:calc(100% - 24px);overflow:auto;background:var(--snow);border-radius:16px;padding:28px}
+.card h2{font-size:36px}.card p{margin:12px 0 0;font-size:17px}.card ul{margin:14px 0 0;padding-left:20px}
+#brk{color:var(--red);font-weight:500}
+#keys{margin-top:16px;font-size:14px;color:var(--mid);display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 14px}#keys b{color:var(--ink)}
+.set{display:flex;align-items:center;gap:12px;margin-top:18px;min-height:44px}.set input[type=range]{flex:1;accent-color:var(--red)}.set input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
+#ends{font-size:52px;line-height:1.1;color:var(--ice);margin-top:8px}#ends .on{color:var(--red)}
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 1px 3px rgba(5,25,38,.9),0 0 12px rgba(5,25,38,.45)}
+#obj{position:absolute;left:18px;top:max(16px,env(safe-area-inset-top));max-width:min(340px,48vw);background:rgba(8,36,52,.62);border-radius:10px;padding:10px 16px}#obj b{display:block;font:22px/1.1 "Russo One",Rubik,sans-serif}#obj span{font-size:16px}
+#hold{width:180px;height:10px;background:rgba(8,32,46,.6);margin-top:8px;display:none}#hold i{display:block;height:100%;background:#fff}
+#map{position:absolute;right:16px;top:max(16px,env(safe-area-inset-top));width:140px;height:140px}
+#timer{position:absolute;top:16px;left:50%;transform:translateX(-50%);font:32px "Russo One",Rubik,sans-serif;font-variant-numeric:tabular-nums}
+#boss{position:absolute;top:62px;left:50%;transform:translateX(-50%);width:min(460px,60vw);text-align:center;font-weight:700}
+.bar{height:12px;background:rgba(8,32,46,.65);overflow:hidden;border-radius:3px}.bar i{display:block;height:100%;width:100%;background:var(--red)}
+.hp i{background:#ff4a2e}.wm i{background:#ffb13c}
+#vit{position:absolute;left:18px;bottom:max(18px,env(safe-area-inset-bottom));width:230px;font-size:14px;font-weight:500;background:rgba(8,36,52,.62);border-radius:10px;padding:6px 14px 12px}#vit label{display:block;margin-top:6px}#perk{font-weight:700}
+#gun{position:absolute;right:20px;bottom:max(18px,env(safe-area-inset-bottom));text-align:right;display:grid;background:rgba(8,36,52,.62);border-radius:10px;padding:10px 16px}#ammo{font:36px/1 "Russo One",Rubik,sans-serif}
+#cross{position:absolute;left:50%;top:50%}#cross i{position:absolute;background:#fff;box-shadow:0 0 2px #000;width:2px;height:9px;left:-1px}
+#cross i:nth-child(1){top:-16px}#cross i:nth-child(2){top:7px}#cross i:nth-child(3),#cross i:nth-child(4){width:9px;height:2px;top:-1px}#cross i:nth-child(3){left:-16px}#cross i:nth-child(4){left:7px}
+#cross.scope{width:0;height:0;outline:120vmax solid rgba(4,16,24,.86);outline-offset:34vmin;border-radius:50%}
+#hit{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;opacity:0;background:linear-gradient(45deg,transparent 47%,#fff 47% 53%,transparent 53%),linear-gradient(-45deg,transparent 47%,#fff 47% 53%,transparent 53%)}
+#hit.k{background:linear-gradient(45deg,transparent 44%,var(--red) 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,var(--red) 44% 56%,transparent 56%)}
+#mark{position:absolute;left:0;top:0;text-align:center;font-size:14px;font-weight:700}#mark i{display:block;width:14px;height:14px;margin:0 auto 2px;background:var(--red);border:2px solid #fff;transform:rotate(45deg)}
+#stealth{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);font-weight:700;font-size:18px}
+#combo{position:absolute;right:20px;top:42%;font:30px "Russo One",Rubik,sans-serif}
+#toast{position:absolute;left:50%;top:17%;transform:translateX(-50%);width:min(560px,90vw);text-align:center;font:24px/1.2 "Russo One",Rubik,sans-serif;transition:opacity .3s;opacity:0}
+#bpause{pointer-events:auto;position:absolute;right:166px;top:max(16px,env(safe-area-inset-top));width:44px;min-height:44px;padding:0;display:flex;gap:5px;align-items:center;justify-content:center}#bpause i{width:5px;height:18px;background:var(--ink)}
+#touch{position:fixed;inset:0;pointer-events:none}
+#touch button{position:absolute;pointer-events:auto;border-radius:50%;width:68px;height:68px;padding:0;font-size:13px;opacity:.86;touch-action:none}
+#touch .big{width:92px;height:92px;right:24px;bottom:112px;background:var(--red);color:#fff;font-size:18px}
+#touch [data-k=roll]{right:126px;bottom:110px}#touch [data-k=crouch]{right:126px;bottom:186px}#touch [data-k=nade]{right:40px;bottom:214px}#touch [data-k=gun]{right:118px;bottom:264px}#touch .on{background:var(--ink);color:#fff}
+#stick{position:absolute;left:30px;bottom:110px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.3);border:2px solid rgba(255,255,255,.7)}#stick i{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:#fff}
+@media(max-width:760px){.ch{grid-template-columns:minmax(0,1fr)}.ms{grid-template-columns:repeat(5,minmax(0,1fr))}.sheet h2{font-size:26px}.sheet header{gap:10px}#map{width:104px;height:104px}#bpause{right:128px}#timer{top:72px;font-size:26px}#boss{top:132px}#obj b{font-size:18px}#obj span{font-size:14px}#vit{width:150px}.card{padding:20px}.card h2{font-size:28px}}
+.t #vit{left:50%;width:150px;transform:translateX(-104%)}.t #gun{right:auto;left:50%;margin-left:6px;padding:8px 12px}.t #ammo{font-size:24px}
+@media(max-height:480px){#s-home h1{font-size:46px}#s-home p:not(#prog){display:none}#map{width:88px;height:88px}#bpause{right:112px}.card{padding:14px 22px}.card h2{font-size:26px}.card .row{margin-top:12px}
+#stick{left:24px;bottom:24px}#touch .big{right:18px;bottom:18px}#touch [data-k=roll]{right:118px;bottom:14px}#touch [data-k=crouch]{right:112px;bottom:90px}#touch [data-k=nade]{right:30px;bottom:120px}#touch [data-k=gun]{right:192px;bottom:44px}#timer{top:12px}#boss{top:48px;width:40vw}}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Qor bo‘roni</title>
+<meta name="robots" content="noindex,follow">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/fonts/games.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="frost"></div><div id="hurt"></div>
+
+<div id="hud" hidden>
+  <div id="obj"><b id="oname"></b><span id="otext"></span><div id="hold"><i></i></div></div>
+  <canvas id="map" width="150" height="150"></canvas>
+  <div id="timer"></div>
+  <div id="boss" hidden><span id="bname"></span><div class="bar"><i></i></div></div>
+  <div id="cross"><i></i><i></i><i></i><i></i></div><div id="hit"></div>
+  <div id="mark"><i></i><span></span></div>
+  <div id="stealth"></div>
+  <div id="combo"></div>
+  <div id="toast"></div>
+  <div id="vit"><label>Jon<div class="bar hp"><i></i></div></label><label>Issiqlik<div class="bar wm"><i></i></div></label><div id="perk"></div></div>
+  <div id="gun"><b id="ammo"></b><span id="gname"></span><span id="nade"></span></div>
+  <button id="bpause" aria-label="Pauza"><i></i><i></i></button>
+</div>
+
+<div id="touch" hidden>
+  <div id="stick"><i></i></div>
+  <button data-k="fire" class="big">O‘q</button><button data-k="roll">Dumalash</button>
+  <button data-k="crouch">Egilish</button><button data-k="nade">Granata</button><button data-k="gun">Qurol</button>
+</div>
+
+<main id="ui">
+  <section id="s-home">
+    <h1>Qor bo‘roni</h1>
+    <p>Robotlar qishloqni bosib oldi, bo‘ron esa tinmayapti. 100 ta missiya, 100 ta sir.</p>
+    <div class="row"><button id="b-play" class="main">O‘ynash</button><button id="b-map">Missiyalar</button><button id="b-shop">Ustaxona</button><button id="b-sec">Sirlar</button></div>
+    <p id="prog"></p>
+  </section>
+  <section id="s-map" class="sheet" hidden><header><h2>Missiyalar</h2><span class="coins"></span><button class="back">Orqaga</button></header><div id="chs"></div></section>
+  <section id="s-shop" class="sheet" hidden><header><h2>Ustaxona</h2><span class="coins"></span><button class="back">Orqaga</button></header><div id="ups"></div><h3>Qurollar</h3><div id="guns"></div></section>
+  <section id="s-sec" class="sheet" hidden><header><h2>Sirlar</h2><span class="seccount"></span><button class="back">Orqaga</button></header><div id="rew"></div><h3>Topilgan kundalik</h3><div id="diary"></div></section>
+  <section id="s-brief" class="card" hidden><span id="brk"></span><h2 id="brn"></h2><p id="brt"></p><ul id="brs"></ul><div id="keys"></div><div class="row"><button id="b-go" class="main">Boshlash</button><button class="back">Orqaga</button></div></section>
+  <section id="s-pause" class="card" hidden><h2>Pauza</h2><label class="set">Sichqoncha sezgirligi <input id="sens" type="range" min="0.3" max="2.5" step="0.1"></label><label class="set"><input id="snd" type="checkbox"> Ovoz yoqilgan</label><div class="row"><button id="b-res" class="main">Davom etish</button><button id="b-re">Qayta boshlash</button><button id="b-quit">Chiqish</button></div></section>
+  <section id="s-end" class="card" hidden><h2 id="endh"></h2><div id="ends"></div><p id="endt"></p><ul id="endl"></ul><div class="row"><button id="b-next" class="main"></button><button id="b-again">Qayta o‘ynash</button><button id="b-emap">Missiyalar</button></div></section>
+  <section id="s-err" class="card" hidden><h2>O‘yin ochilmadi</h2><p id="errt"></p></section>
+</main>
+<script src="/vendor/three-r128.min.js"></script>
+<script src="missions.js"></script>
+<script src="models.js"></script>
+<script src="game.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
