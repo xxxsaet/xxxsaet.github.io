@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<title>Temir nafas</title>
+<title>Reflex</title>
 <meta name="robots" content="noindex,follow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -15,54 +15,72 @@
 
 <div id="hud" hidden>
   <svg id="crack" viewBox="0 0 200 200" aria-hidden="true"></svg>
+  <canvas id="mini" width="200" height="200" hidden></canvas>
   <div id="top"><div id="bar"><i></i></div><span id="bart"></span></div>
   <div id="obj"><b id="ot"></b><span id="od"></span></div>
-  <div id="vit"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 17C5 9 10 4 17 4s11 5 11 11v3l-4 2v5l-6 3h-5l-1-6-7-1z"/><path class="v" d="M15 13h11v5l-9 2-3-3z"/></svg><div><div id="hp"></div><div id="nd"></div></div></div>
-  <div id="amm"><b id="am"></b><span id="amx"></span></div>
+  <div id="vit"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 17C5 9 10 4 17 4s11 5 11 11v3l-4 2v5l-6 3h-5l-1-6-7-1z"/><path class="v" d="M15 13h11v5l-9 2-3-3z"/></svg><div><div id="hp"></div><div id="nd"></div><div id="armb" hidden><i id="arm"></i></div></div></div>
+  <div id="amm"><b id="am"></b><span id="amx"></span><small><span id="wpn"></span><em id="medn"></em></small></div>
+  <div id="feed" hidden></div>
+  <div id="scope" hidden><i></i><i></i></div>
   <div id="cross"><i></i><i></i><i></i><i></i></div><div id="hm"><i></i><i></i><i></i><i></i></div>
-  <div id="dmg"></div>
+  <div id="dmg"></div><div id="use" hidden><b>E</b><span></span></div>
   <div id="toast" role="status"></div><div id="combo"></div><div id="fps"></div>
   <button id="bp" aria-label="Pauza"><i></i><i></i></button>
 </div>
 <div id="touch" hidden>
   <div id="stick"><i></i></div>
   <button id="t-fire" aria-label="Otish"><svg viewBox="0 0 40 40"><path d="M16 34V16l4-10 4 10v18zM16 28h8"/></svg></button>
-  <button id="t-aim">Nishon</button><button id="t-jump">Sakrash</button><button id="t-slide">Sirpanish</button><button id="t-nade">Granata</button><button id="t-rel">O‘qlash</button>
+  <button id="t-aim">Nishon</button><button id="t-jump">Sakrash</button><button id="t-slide">Sirpanish</button><button id="t-nade">Granata</button><button id="t-rel">O‘qlash</button><button id="t-gun">Qurol</button><button id="t-cam">Kamera</button><button id="t-med" hidden>Dori</button><button id="t-use" hidden></button>
 </div>
 
 <main id="ui">
-  <section id="s-load"><p>Yuklanmoqda…</p></section>
+  <section id="s-load"><p><b id="ldt">Yuklanmoqda…</b><span id="lds"></span></p></section>
   <section id="s-home" hidden>
-    <h1>Temir nafas</h1>
+    <h1>Reflex</h1>
     <nav>
       <button id="b-end"><b>Cheksiz</b><span id="h-best"></span></button>
       <button id="b-mis"><b>100 missiya</b><span id="h-mis"></span></button>
-      <button id="b-cont"><b>Davom etish</b><span id="h-cont"></span></button>
+      <button id="b-maps"><b>Xaritalar</b><span id="h-maps"></span></button>
+      <button id="b-char"><b>Askar</b><span id="h-char"></span></button>
+      <button id="b-gun"><b>Qurollar</b><span id="h-gun"></span></button>
       <button id="b-shop"><b>Ustaxona</b><span class="cr"></span></button>
       <button id="b-set"><b>Sozlamalar</b><span>Ovoz, sezgirlik, tugmalar</span></button>
     </nav>
   </section>
   <section id="s-map" class="sheet" hidden><header><h2>100 missiya</h2><span class="cr"></span><button class="back">Orqaga</button></header><div id="chs"></div></section>
-  <section id="s-shop" class="sheet" hidden><header><h2>Ustaxona</h2><span class="cr"></span><button class="back">Orqaga</button></header><p>Yaxshilanishlar ikkala rejimda ham ishlaydi. Temir robotlardan tushadi.</p><div id="ups"></div></section>
+  <section id="s-maps" class="sheet" hidden><header><h2>Xaritalar</h2><span class="cr"></span><button class="back">Orqaga</button></header><div id="mps"></div></section>
+  <section id="s-mbrief" class="card" hidden><img id="mbi" alt=""><h2 id="mbn"></h2><p id="mbt"></p><div class="row" id="mbr"></div></section>
+  <section id="s-char" hidden><header><h2>Askar</h2><button class="back">Orqaga</button></header><div id="chl"></div></section>
+  <section id="s-gun" hidden><header><h2>Qurollar</h2><button id="g-ok" class="main">Tayyor</button></header><div id="gtb"></div><div id="gls"></div><div id="gin"><h3 id="gnm"></h3><p id="gds"></p><div id="gst"></div></div></section>
+  <section id="s-shop" class="sheet" hidden><header><h2>Ustaxona</h2><span class="cr"></span><button class="back">Orqaga</button></header><p>Yaxshilanishlar hamma rejimda ham ishlaydi. Temir dushmanlardan tushadi.</p><div id="ups"></div></section>
   <section id="s-set" class="sheet" hidden><header><h2>Sozlamalar</h2><button class="back">Orqaga</button></header>
     <label class="set">Nishon sezgirligi<input id="sens" type="range" min="0.3" max="2.5" step="0.1"></label>
     <label class="set">Ovoz<input id="snd" type="checkbox"></label>
+    <label class="set">Uchinchi shaxs kamerasi (yelka ortidan)<input id="cam3" type="checkbox"></label>
     <label class="set">Telefonda doim yonbosh (albom)<input id="land" type="checkbox"></label>
     <label class="set">Telefonda avtomatik otish<input id="auto" type="checkbox"></label>
     <h3>Kompyuterda boshqarish</h3><div id="keys"></div></section>
   <section id="s-brief" class="card" hidden><small id="brk"></small><h2 id="brn"></h2><p id="brt"></p><ul id="brs"></ul><div class="row"><button id="b-go" class="main">Boshlash</button><button class="back">Orqaga</button></div></section>
   <section id="s-perk" class="wide" hidden><h2 id="pkh"></h2><p>Bittasini tanlang</p><div id="pks"></div></section>
-  <section id="s-pause" class="card" hidden><h2>Pauza</h2><div class="row col"><button id="b-res" class="main">Davom etish</button><button id="b-re">Qaytadan boshlash</button><button id="b-pset">Sozlamalar</button><button id="b-quit">Chiqish</button></div></section>
+  <section id="s-pause" class="card" hidden><h2>Pauza</h2><div class="row col"><button id="b-res" class="main">Davom etish</button><button id="b-re">Qaytadan boshlash</button><button id="b-pgun">Qurollar</button><button id="b-pset">Sozlamalar</button><button id="b-quit">Chiqish</button></div></section>
   <section id="s-end" class="card" hidden><h2 id="eh"></h2><p id="et"></p><div id="es"></div><dl id="el"></dl><div class="row"><button id="b-next" class="main"></button><button id="b-ex"></button></div></section>
   <section id="s-err" class="card" hidden><h2>O‘yin ochilmadi</h2><p id="errt"></p></section>
 </main>
 <script src="/vendor/three-0.147.min.js"></script>
 <script src="gfx.js"></script>
+<script src="real.js"></script>
 <script src="models.js"></script>
+<script src="rig.js"></script>
+<script src="fp.js"></script>
 <script src="level.js"></script>
+<script src="world.js"></script>
+<script src="maps.js"></script>
 <script src="missions.js"></script>
 <script src="game.js"></script>
+<script src="sound.js"></script>
+<script src="war.js"></script>
 <script src="home.js"></script>
+<script src="arsenal.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

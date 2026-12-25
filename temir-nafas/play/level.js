@@ -4,6 +4,8 @@ class Mod{
  constructor(kind,s,d,r){this.kind=kind;this.s=s;this.d=d;this.r=r;this.g=new Lazy(.25);this.solids=[];this.dyn=[];this.spawn=[];this.props=[];this.o=new T.Group;this.o.position.z=-s;scene.add(this.o);this.len=KIND[kind](this,r,d)||40;this.ready=false}
  solid(x0,x1,y0,y1,a,b,o={}){const q={x0,x1,y0,y1,z0:-(this.s+b),z1:-(this.s+a),on:true,mod:this,...o};this.solids.push(q);return q}
  box(a,x,y,w,h,l,col,o){this.g.box(x,y,-a,w,h,l,col,o);return this}
+ // plakat: z bo'yicha o'yinchiga qaragan
+ poster(id,a,x,y,w){const t=posterTex(id),m=new T.Mesh(new T.PlaneGeometry(w,w*t.k),t.m);m.position.set(x,y,-a);m.receiveShadow=true;this.o.add(m);return this}
  // yo'lak: plitalar, yon to'sin, ostki ferma, panjara
  deck(a,b,x0,x1,y=0,rail="lr"){const g=this.g,w=x1-x0,c=(x0+x1)/2,L=b-a,n=max(1,Math.round(L/5));this.solid(x0,x1,y-.6,y,a,b);
   for(let i=0;i<n;i++)g.box(c,y-.15,-(a+(i+.5)*L/n),w-.02,.3,L/n-.05,[PAL.gy,"#7d858b",PAL.gy,"#5d656c"][floor(this.r()*4)],{...PM,b:.05,m:.6,r:.55,u:.35});
@@ -13,10 +15,10 @@ class Mod{
  rail(a,b,x,y){const g=this.g;this.solid(x-.08,x+.08,y,y+1.12,a,b,{thin:1});const n=max(1,Math.round((b-a)/2.4));for(let i=0;i<=n;i++){const z=-(a+(b-a)*i/n);g.box(x,y+.55,z,.07,1.1,.07,PAL.ye,{...PM,u:.35})}for(const h of[.55,1.08])g.cyl(x,y+h,-a,x,y+h,-b,.04,PAL.ye,{...PM,n:6,u:.35});g.box(x,y+.08,-(a+b)/2,.04,.16,b-a,PAL.ye,PM)}
  cont(a,x,y=0,col=PAL.bl,turn){const g=this.g,w=turn?6:2.44,l=turn?2.44:6,h=2.6;this.solid(x-w/2,x+w/2,y,y+h,a-l/2,a+l/2);g.push(x,y,-a,0,turn?PI/2:0,0);const P={...PM,u:.42};
   g.box(0,h/2,0,2.3,2.4,5.85,col,P);for(let i=0;i<14;i++)for(const s of[-1,1])g.box(s*1.17,h/2,-2.7+i*.415,.09,2.25,.2,col,P);for(const s of[-1,1])for(const t of[-1,1]){g.box(s*1.15,h/2,t*2.93,.14,h,.14,PAL.dk,P);g.box(0,t>0?h-.07:.07,s*2.93,2.44,.14,.14,PAL.dk,P);g.box(s*1.15,t>0?h-.07:.07,0,.14,.14,6,PAL.dk,P)}
-  for(const s of[-.55,.55]){g.box(s,h/2,2.95,1.02,2.3,.06,col,{...P,b:.02});g.cyl(s-.2,.2,3.02,s-.2,2.4,3.02,.03,PAL.st,SM);g.cyl(s+.2,.2,3.02,s+.2,2.4,3.02,.03,PAL.st,SM)}g.box(0,1.75,3,.9,.3,.03,PAL.wh,PM);g.pop();return this}
+  for(const s of[-.55,.55]){g.box(s,h/2,2.95,1.02,2.3,.06,col,{...P,b:.02});g.cyl(s-.2,.2,3.02,s-.2,2.4,3.02,.03,PAL.st,SM);g.cyl(s+.2,.2,3.02,s+.2,2.4,3.02,.03,PAL.st,SM)}g.box(0,1.75,3,.9,.3,.03,PAL.wh,PM);g.pop();const n=floor(this.s*.37+a*1.7+x+50);if(n%5<3){const id=["oya","shox","duel","reflex","wanted","rec"][n%6],q=turn?1.29:3.07;g.box(x,y+1.32,-a+q-.02,1.5,2.08,.03,PAL.dk,PM);this.poster(id,a-q,x,y+1.32,1.42)}return this}
  crate(a,x,w=1.2,y=0,h=w,col=PAL.ol){const g=this.g;this.solid(x-w/2,x+w/2,y,y+h,a-w/2,a+w/2);g.box(x,y+h/2,-a,w-.06,h-.06,w-.06,col,{...PM,b:.04,u:.35});for(const s of[-1,1])for(const t of[-1,1]){g.box(x+s*w*.44,y+h/2,-a+t*w*.44,w*.13,h,w*.13,PAL.dk,{...PM,b:.02})}g.box(x,y+h*.6,-a+w/2,w*.4,h*.16,.02,PAL.ye,PM);return this}
  cover(a,x,w=2.6,y=0){this.solid(x-w/2,x+w/2,y,y+1.15,a-.28,a+.28);this.g.prism([[.4,0],[.4,.25],[.16,.45],[.14,1.15],[-.14,1.15],[-.16,.45],[-.4,.25],[-.4,0]].map(p=>[p[0]-a,p[1]+y]),w,x,PAL.gy,{...PM,m:.1,r:.85,u:.2,b:.04});this.g.box(x,y+.95,-a+.15,w*.8,.12,.02,PAL.ye,PM);return this}
- arch(a,w=9,h=7){const g=this.g;for(const s of[-1,1]){g.box(s*w,h/2-3,-a,.8,h+6,1,PAL.ru,{...PM,b:.1,u:.5});g.box(s*w,.8,-a,1.1,1.6,1.3,PAL.ye,{...PM,b:.08,u:.4});g.cyl(s*(w-.4),h-2,-a,s*(w-2.4),h,-a,.16,PAL.ru,PM);g.box(s*(w-3),h-.55,-a,.9,.2,.4,"#ffe2b0",GL(6))}g.box(0,h,-a,w*2+.8,.9,1,PAL.ru,{...PM,b:.1,u:.5});g.cyl(-w,h+.8,-a,w,h+.8,-a,.22,PAL.dk,{...PM,n:8});g.box(0,h,-a+.52,3.6,.6,.05,PAL.dk,BM);return this}
+ arch(a,w=9,h=7){const g=this.g;for(const s of[-1,1]){g.box(s*w,h/2-3,-a,.8,h+6,1,PAL.ru,{...PM,b:.1,u:.5});g.box(s*w,.8,-a,1.1,1.6,1.3,PAL.ye,{...PM,b:.08,u:.4});g.cyl(s*(w-.4),h-2,-a,s*(w-2.4),h,-a,.16,PAL.ru,PM);g.box(s*(w-3),h-.55,-a,.9,.2,.4,"#ffe2b0",GL(6))}g.box(0,h,-a,w*2+.8,.9,1,PAL.ru,{...PM,b:.1,u:.5});g.cyl(-w,h+.8,-a,w,h+.8,-a,.22,PAL.dk,{...PM,n:8});g.box(0,h,-a+.52,3.6,.6,.05,PAL.dk,BM);const n=floor(this.s*.21+a),id=["team","garaj","osh"][n%3];g.box(0,h-1.55,-a+.4,4.7,1.9,.1,PAL.dk,{...PM,b:.03});for(const q of[-1.9,1.9])g.cyl(q,h-.6,-a+.4,q,h-.4,-a+.4,.05,PAL.st,{...PM,n:6});this.poster(id,a-.47,0,h-1.55,4.5);return this}
  pipes(a,b,x,y){const g=this.g;g.cyl(x,y,-a,x,y,-b,.42,PAL.st,{...PM,n:12,u:.5});g.cyl(x+(x>0?.9:-.9),y-.3,-a,x+(x>0?.9:-.9),y-.3,-b,.28,PAL.ye,{...PM,n:10,u:.4});for(let i=a+2;i<b;i+=6)g.torus(x,y,-i,.44,.08,0,0,PAL.dk,{...PM,n:14});return this}
  en(t,a,x,y=0,bx=[-5,5],ba){this.spawn.push({t,a:this.s+a,x,y,b:[bx[0],bx[1],-(this.s+(ba?ba[1]:min(a+8,this.L||99))),-(this.s+(ba?ba[0]:max(0,a-8)))]});return this}
  plate(a,b,x0,x1,y=0,o={}){const g=new Geo(.25),w=x1-x0,l=b-a;g.box(0,-.2,0,w,.4,l,o.move?PAL.bl:PAL.gy,{...PM,b:.08,m:.6});g.box(0,-.55,0,w*.7,.4,l*.7,PAL.dk,{...PM,b:.06});for(const s of[-1,1]){g.box(s*(w/2-.15),.01,0,.24,.05,l-.1,o.move?"#58b8ff":PAL.or,o.move?GL(2.4):PM);g.box(0,.01,s*(l/2-.15),w-.4,.05,.24,PAL.ye,PM)}
@@ -54,8 +56,8 @@ function resetFar(s){farObj.forEach((m,i)=>placeFar(m,i,s+30+i*36))}
 function stepFar(s){for(let i=0;i<farObj.length;i++)if(farObj[i].userData.s<s-50)placeFar(farObj[i],i,farObj[i].userData.s+farObj.length*36)}
 
 /* ---------- to'qnashuv ---------- */
-function* near(z0,z1){for(const m of mods){if(-m.s+16<z0||-(m.s+m.len)-2>z1)continue;for(const q of m.solids)if(q.on&&q.z0<z1&&q.z1>z0)yield q}}
-function rayWorld(o,d,L,forPlayer){let best=L,hit=null;const zA=o.z,zB=o.z+d.z*L;for(const q of near(min(zA,zB)-.01,max(zA,zB)+.01)){if(q.nb||(q.thin&&!forPlayer))continue;let a=0,b=best,ax=-1;
+function* near(z0,z1,x0=-1e3,x1=1e3){if(WD){yield*WD.q(x0,x1,z0,z1);return}for(const m of mods){if(-m.s+16<z0||-(m.s+m.len)-2>z1)continue;for(const q of m.solids)if(q.on&&q.z0<z1&&q.z1>z0)yield q}}
+function rayWorld(o,d,L,forPlayer){if(WD)return WD.ray(o,d,L,forPlayer);let best=L,hit=null;const zA=o.z,zB=o.z+d.z*L;for(const q of near(min(zA,zB)-.01,max(zA,zB)+.01)){if(q.nb||(q.thin&&!forPlayer))continue;let a=0,b=best,ax=-1;
   let i=1/(d.x||1e-9),t0=(q.x0-o.x)*i,t1=(q.x1-o.x)*i;if(t0>t1)[t0,t1]=[t1,t0];if(t0>a){a=t0;ax=0}b=min(b,t1);if(a>b)continue;
   i=1/(d.y||1e-9);t0=(q.y0-o.y)*i;t1=(q.y1-o.y)*i;if(t0>t1)[t0,t1]=[t1,t0];if(t0>a){a=t0;ax=1}b=min(b,t1);if(a>b)continue;
   i=1/(d.z||1e-9);t0=(q.z0-o.z)*i;t1=(q.z1-o.z)*i;if(t0>t1)[t0,t1]=[t1,t0];if(t0>a){a=t0;ax=2}b=min(b,t1);if(a>b||ax<0)continue;best=a;hit={q,ax}}

@@ -2,72 +2,11 @@
 const PAL={st:"#b4bcc3",wh:"#dde2e4",dk:"#272c33",bk:"#14171b",ye:"#e08f12",or:"#d9551c",re:"#a82a1c",bl:"#2f5f8f",ru:"#7b4a34",gy:"#6d757c",ol:"#51452f",br:"#4a3526"};
 const PM={m:.35,r:.5,u:.25},SM={m:.9,r:.34,u:.1},BM={m:.3,r:.55,u:0},CL={m:0,r:.95,u:0},GL=(e=4)=>({m:0,r:1,e,u:0});
 
-/* ---------- miltiq (oldinga -z) ---------- */
-function gunGeo(g){
- const S={...SM,b:.006,m:.75,r:.4,u:0},K={...BM,b:.005},Y={...PM,b:.005,u:.16,r:.42};
- g.prism([[.15,.052],[-.2,.052],[-.235,.03],[-.235,-.035],[-.12,-.05],[.1,-.055],[.17,-.03]],.074,0,PAL.wh,S);
- g.prism([[.12,.066],[-.21,.066],[-.21,.05],[.12,.05]],.04,0,PAL.dk,K);
- for(let i=0;i<11;i++)g.box(0,.07,.1-i*.028,.036,.008,.014,PAL.bk,BM);
- g.prism([[-.215,.044],[-.5,.036],[-.53,.02],[-.53,-.022],[-.5,-.036],[-.23,-.044]],.062,0,PAL.st,S);
- for(let i=0;i<5;i++)for(const s of[-1,1]){g.box(s*.0305,.012,-.265-i*.05,.004,.014,.034,PAL.bk,BM);g.box(s*.0305,-.014,-.265-i*.05,.004,.01,.034,PAL.dk,BM)}
- g.cyl(0,.002,-.52,0,.002,-.62,.0135,PAL.gy,{...SM,n:14});g.cyl(0,.002,-.605,0,.002,-.675,.021,PAL.dk,{...SM,n:14,m:.8});for(let i=0;i<3;i++)g.box(0,.002,-.622-i*.017,.046,.012,.007,PAL.bk,BM);
- // sariq korpus
- g.prism([[.16,-.028],[-.1,-.046],[-.215,-.042],[-.215,-.066],[-.1,-.078],[.06,-.08],[.16,-.06]],.066,0,PAL.ye,Y);
- g.prism([[-.24,-.036],[-.46,-.032],[-.47,-.052],[-.26,-.066]],.052,0,PAL.ye,Y);
- g.prism([[.06,-.07],[.105,-.07],[.15,-.185],[.1,-.198]],.044,0,PAL.dk,K);
- g.prism([[-.05,-.07],[-.13,-.07],[-.165,-.215],[-.09,-.225]],.046,0,PAL.dk,K);g.prism([[-.075,-.12],[-.118,-.12],[-.135,-.19],[-.092,-.19]],.05,0,PAL.ye,Y);
- g.torus(0,-.092,.005,.026,.004,0,PI/2,PAL.dk,{...BM,k:5,n:14});
- // qo'ndoq
- g.prism([[.14,.05],[.34,.044],[.37,.03],[.37,-.12],[.33,-.135],[.27,-.075],[.14,-.045]],.06,0,PAL.wh,S);
- g.prism([[.2,.028],[.33,.024],[.33,-.05],[.27,-.05],[.2,-.03]],.066,0,PAL.dk,K);g.box(0,-.045,.38,.05,.165,.022,PAL.bk,{...CL,b:.006});
- for(let i=0;i<4;i++)for(const s of[-1,1])g.box(s*.0345,-.004,.218+i*.029,.003,.036,.013,"#ffd9a0",GL(2.6));
- g.prism([[.13,.056],[.02,.056],[.02,.05],[.13,.05]],.078,0,PAL.ye,Y);
- for(const s of[-1,1]){for(const[z,y]of[[.12,.03],[-.18,.03],[.1,-.036],[-.17,-.03]])g.cyl(s*.036,y,z,s*.0395,y,z,.0055,PAL.gy,{...SM,n:8});g.box(s*.038,.012,-.03,.003,.03,.11,PAL.dk,BM);g.box(s*.0385,.014,.075,.002,.012,.036,PAL.or,PM)}
- // halqali nishon
- g.box(0,.079,-.12,.026,.012,.05,PAL.dk,K);g.box(0,.092,-.12,.008,.02,.016,PAL.dk,BM);g.torus(0,.128,-.12,.0275,.0038,0,0,PAL.bk,{...SM,k:8,n:28});
- for(const[a,b,c,d]of[[0,.0205,.0014,.011],[0,-.0205,.0014,.011],[.0205,0,.011,.0014],[-.0205,0,.011,.0014]])g.box(a,.128+b,-.12,c,d,.002,PAL.bk,BM);
- g.sph(0,.128,-.12,.0013,"#ff4020",GL(9));return g}
-function armsGeo(g,left){
- const C={m:0,r:.95,u:.12},G={m:.05,r:.8,u:.06,b:.008};
- if(left){g.push(-.012,-.068,-.34,0,0,.12);g.box(0,-.014,0,.06,.036,.092,PAL.br,G);for(let i=0;i<4;i++){g.box(.036,.018,-.034+i*.023,.017,.05,.02,PAL.br,{...G,b:.006,t:[0,0,.12]});g.box(.037,.034,-.034+i*.023,.019,.014,.017,PAL.dk,{...G,b:.004})}g.box(-.036,.014,.004,.018,.046,.04,PAL.br,{...G,t:[0,.2,-.2]});g.pop();
-  g.cyl(-.02,-.085,-.325,-.075,-.15,-.24,.036,PAL.dk,{...C,n:12});g.cyl(-.062,-.135,-.262,-.24,-.33,.02,.05,PAL.ol,{...C,r2:.076,n:14});g.torus(-.075,-.15,-.24,.046,.01,.72,-.6,PAL.br,{...C,n:16});for(let i=0;i<3;i++)g.torus(-.115-i*.04,-.19-i*.044,-.18+i*.062,.055+i*.006,.007,.72,-.6,PAL.ol,{...C,n:16})}
- else{g.push(.002,-.128,.1,-.3);g.box(0,0,.012,.062,.085,.06,PAL.br,G);for(let i=0;i<3;i++)g.box(-.022,.022-i*.025,-.026,.044,.022,.028,PAL.br,{...G,b:.007});g.box(.0,.045,-.05,.018,.016,.05,PAL.br,{...G,b:.005});g.pop();
-  g.cyl(.006,-.15,.125,.04,-.19,.2,.036,PAL.dk,{...C,n:12});g.cyl(.034,-.18,.185,.17,-.34,.46,.05,PAL.ol,{...C,r2:.078,n:14})}
- return g}
-const GUN={};
-function makeGun(){
- const root=new T.Group,body=new T.Group;GUN.root=root;GUN.body=body;gscene.add(root);root.add(body);
- body.add(gunGeo(new Geo(1.6)).mesh(GMAT,false));GUN.L=armsGeo(new Geo(1.6),true).mesh(GMAT,false);GUN.R=armsGeo(new Geo(1.6),false).mesh(GMAT,false);body.add(GUN.L,GUN.R);
- const c=document.createElement("canvas");c.width=128;c.height=64;GUN.c=c;GUN.t=new T.CanvasTexture(c);const s=new T.Mesh(new T.PlaneGeometry(.044,.022),new T.MeshBasicMaterial({map:GUN.t,toneMapped:false}));s.position.set(-.0015,.078,.128);s.rotation.x=-.35;body.add(s);
- const h=new Geo(1.6);h.box(-.0015,.074,.122,.054,.034,.012,PAL.dk,{...BM,b:.004,t:[-.35,0,0]});body.add(h.mesh(GMAT,false));
- GUN.fl=new T.Sprite(new T.SpriteMaterial({map:flashTex(),color:new T.Color(7,3.6,1.3),blending:T.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));GUN.fl.position.set(0,.002,-.74);GUN.fl.visible=false;body.add(GUN.fl)}
-function flashTex(){const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");x.translate(64,64);const g=x.createRadialGradient(0,0,0,0,0,34);g.addColorStop(0,"#fff");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(-64,-64,128,128);x.fillStyle="rgba(255,255,255,.75)";for(let i=0;i<7;i++){x.rotate(PI*2/7);x.beginPath();x.moveTo(-6,0);x.lineTo(0,-62+(i%3)*14);x.lineTo(6,0);x.fill()}return new T.CanvasTexture(c)}
-function ammoScreen(n,m,low){const x=GUN.c.getContext("2d");x.fillStyle="#0a0f14";x.fillRect(0,0,128,64);x.fillStyle=low?"#ff5a30":"#bfe6ff";x.font="700 50px 'Saira Extra Condensed',Impact,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(n,50,34);for(let i=0;i<5;i++)x.fillRect(96,52-i*10,20,n/m>i/5?7:1);GUN.t.needsUpdate=true}
 
-/* ---------- askar va robot (oldi +z) ---------- */
+const CLO={m:0,r:.92,u:.1},LEA={m:.05,r:.75,u:.06};
+/* ---------- robotlar (oldi +z) ---------- */
 const GC={};const gm=(k,f,uv=.6)=>{const g=GC[k]||(GC[k]=f(new Geo(uv)).build()),m=new T.Mesh(g,MAT);m.castShadow=true;m.receiveShadow=true;return m};
 const piv=(o,x,y,z)=>{const g=new T.Group;g.position.set(x,y,z);g.add(...[].concat(o));return g};
-function soldier(){
- const C={m:0,r:.92,u:.22},D={m:.05,r:.8,u:.1},g=new T.Group;
- const b=gm("sol",g=>{
-  for(const s of[-1,1]){g.cyl(s*.12,.9,0,s*.17,.5,.03,.105,"#46402f",{...C,r2:.085,n:14});g.cyl(s*.17,.52,.03,s*.18,.12,-.01,.085,"#46402f",{...C,r2:.075,n:14});g.box(s*.17,.5,.095,.14,.17,.06,PAL.dk,{...D,b:.03});g.box(s*.18,.07,.04,.13,.14,.3,PAL.bk,{...D,b:.035});g.cyl(s*.18,.2,-.005,s*.18,.1,-.005,.09,PAL.bk,{...D,n:12})}
-  // palto
-  g.cyl(0,.74,0,0,1.0,0,.235,PAL.ol,{...C,r2:.2,n:18});g.geom(SPH,0,1.2,-.01,.245,.31,.185,0,0,0,PAL.ol,C);g.box(0,.99,0,.4,.07,.3,PAL.br,{...D,b:.02});g.box(0,.99,.155,.07,.06,.02,PAL.gy,{...SM,b:.006});
-  for(const x of[-.15,-.05,.06,.16])g.box(x,1.05,.17,.08,.13,.06,PAL.br,{...D,b:.018,t:[.05,x*.8,0]});g.box(-.2,.8,.13,.13,.17,.07,PAL.br,{...D,b:.02});g.box(.24,.8,.02,.09,.2,.14,PAL.br,{...D,b:.02});
-  for(const s of[-1,1]){g.box(s*.11,1.3,.15,.045,.34,.02,PAL.br,{...D,t:[-.2,0,s*.12]});g.sph(s*.25,1.345,0,.108,PAL.ol,C);g.geom(SPH,s*.243,1.372,.004,.104,.098,.112,0,0,s*-.5,"#a8421c",{...CL,r:.8,u:.38});g.torus(s*.272,1.315,.005,.093,.011,PI/2,s*.42,"#33291c",{...C,k:6})}
-  g.box(0,1.23,-.25,.36,.46,.17,PAL.gy,{...PM,b:.04});for(const s of[-1,1])g.cyl(s*.11,1.02,-.36,s*.11,1.44,-.36,.055,PAL.ye,{...PM,n:12});
-  g.torus(0,1.45,-.01,.15,.05,PI/2,0,PAL.ol,{...C,k:10,n:24});for(let i=0;i<4;i++)g.geom(new T.TorusGeometry(1,.05,6,28),0,1.04+i*.085,-.01,.232+.006*i,.172+.006*i,.2,PI/2+.05*(i%2?1:-1),0,0,"#463b28",{...C,k:6,n:28});g.box(.03,1.22,.17,.05,.5,.02,PAL.br,{...D,t:[-.12,0,-.75]});g.box(.03,1.24,.188,.07,.05,.02,PAL.gy,{...SM,t:[-.12,0,-.75],b:.006});g.box(-.17,1.24,.155,.09,.11,.05,PAL.br,{...D,b:.02,t:[-.15,-.3,0]});
-  for(const s of[-1,1])for(let i=0;i<3;i++)g.torus(s*(.292+i*.026),1.26-i*.075,0.012+i*.012,.077,.009,PI/2-.15,s*.28,"#463b28",{...C,k:6,n:18});
-  // qo'llar: miltiqni ko'krak oldida ushlaydi
-  g.cyl(-.27,1.34,0,-.35,1.07,.05,.085,PAL.ol,{...C,r2:.075,n:12});g.cyl(-.35,1.07,.05,-.12,1.0,.3,.075,PAL.ol,{...C,r2:.055,n:12});g.sph(-.11,1.0,.31,.058,PAL.br,D);g.sph(-.35,1.07,.05,.08,PAL.ol,C);
-  g.cyl(.27,1.34,0,.38,1.08,.08,.085,PAL.ol,{...C,r2:.075,n:12});g.cyl(.38,1.08,.08,.2,1.14,.32,.075,PAL.ol,{...C,r2:.055,n:12});g.sph(.18,1.15,.33,.058,PAL.br,D);g.sph(.38,1.08,.08,.08,PAL.ol,C);
-  // bosh: germetik shlem, oyna va shlang
-  g.torus(0,1.49,.01,.115,.035,PI/2,0,PAL.dk,D);const HS=new T.SphereGeometry(1,40,28);g.geom(HS,0,1.69,-.015,.158,.175,.172,0,0,0,"#8f979c",{m:.35,r:.42,u:.16});g.torus(0,1.685,.07,.122,.02,-.04,0,"#a9b0b4",{...SM,k:12,n:48,r:.4});g.torus(0,1.685,.088,.113,.009,-.04,0,PAL.bk,{...BM,k:8,n:48});g.geom(HS,0,1.685,.048,.116,.116,.122,0,0,0,"#e8d6e6",{m:1,r:.035,u:0});for(let i=0;i<10;i++){const a=i/10*2*PI;g.cyl(cos(a)*.135,1.685+sin(a)*.135,.07,cos(a)*.135,1.685+sin(a)*.135,.09,.006,PAL.dk,{...SM,n:8})}g.prism([[-.17,1.78],[-.1,1.85],[.03,1.872],[.03,1.858],[-.1,1.836],[-.16,1.77]],.05,0,"#6f777c",{...PM,b:.006});
-  g.box(-.155,1.7,0,.03,.09,.09,PAL.dk,{...BM,b:.012});g.box(.155,1.7,0,.03,.09,.09,PAL.dk,{...BM,b:.012});g.box(.165,1.79,.06,.035,.04,.08,"#fff0c8",{...GL(5)});
-  for(const s of[-1,1]){g.cyl(s*.07,1.5,.1,s*.1,1.46,.215,.05,PAL.bk,{...BM,n:20});g.torus(s*.1,1.46,.215,.042,.008,.35,s*.2,PAL.gy,{...SM,n:24});g.cyl(s*.097,1.463,.2,s*.101,1.459,.222,.034,PAL.dk,{...SM,n:16})}g.cyl(0,1.54,.12,0,1.5,.21,.048,PAL.gy,{...SM,n:20});
-  for(let i=0;i<9;i++){const a=i/8,x=lerp(.02,.2,a),y=1.5-.28*sin(a*PI*.5),z=.2+.05*sin(a*PI);g.torus(x,y,z,.026,.011,PI/2-.6*a,a*1.1,PAL.bk,{...D,k:6,n:12})}
-  return g},.9);g.add(b);
- const w=new T.Mesh(GC.rifle||(GC.rifle=gunGeo(new Geo(1.6)).build()),MAT);w.castShadow=true;w.scale.setScalar(1.15);w.position.set(.03,1.1,.36);w.rotation.set(0,PI/2,0);const h=new T.Group;h.add(w);w.position.set(0,0,0);w.rotation.y=PI/2;h.position.set(.02,1.07,.36);h.rotation.set(0,.12,.62);g.add(h);return g}
 const ROB={
  trooper:g0=>{const g=new T.Group,S={...PM,m:.6,b:.03},D={...BM,m:.7,b:.02};
   const b=gm("rb",g=>{g.box(0,1.18,0,.62,.5,.42,PAL.wh,{...S,b:.09});g.box(0,1.22,.2,.4,.3,.1,PAL.re,{...S});g.box(0,.86,0,.3,.24,.26,PAL.dk,D);g.box(0,1.2,-.27,.42,.42,.16,PAL.dk,D);for(const s of[-1,1]){g.cyl(s*.12,1.35,-.33,s*.16,1.75,-.4,.03,PAL.gy,SM);g.box(s*.43,1.34,0,.24,.2,.34,PAL.re,{...S,b:.05});g.cyl(s*.44,1.28,0,s*.46,.98,.1,.06,PAL.dk,SM);g.cyl(s*.46,.98,.1,s*.3,.98,.42,.055,PAL.gy,SM)}g.box(.3,1,.5,.13,.17,.6,PAL.dk,D);g.cyl(.3,1.02,.78,.3,1.02,1.08,.035,PAL.gy,SM);g.box(.3,1.1,.5,.05,.03,.3,PAL.ye,PM);return g});
