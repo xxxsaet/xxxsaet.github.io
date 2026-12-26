@@ -1,6 +1,6 @@
 // O'yin mantig'i: step(dt) dunyoni yuritadi, frame() chizadi
 const $=i=>document.getElementById(i);
-const KEY="temir-nafas-v1";let SV={stars:{},cr:0,up:{},best:0,runs:0,sens:1,mute:false,auto:true,land:true,cam:0,char:0,lo:{}};
+const KEY="temir-nafas-v1";let SV={stars:{},cr:0,up:{},best:0,runs:0,sens:1,mute:false,auto:true,land:true,cam:0,char:0,lo:{},kb:{},tg:{},lay:{},fs:true};
 try{SV=Object.assign(SV,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}};
 /* ---------- ovoz ---------- */
@@ -124,7 +124,7 @@ function stepPlayer(dt){
  if(inp.sit){inp.sit=0;sitTo(!G.sit)}if(G.sit&&(inp.slide>0&&l>.3||inp.jump||inp.run&&wy>.5&&!inp.aim)&&!sitTo(0))inp.jump=inp.slide=0;
  G.run=(inp.run||l>.97&&TOUCH)&&wy>.5&&!inp.aim&&!G.firing&&!G.sit&&!(TOUCH&&inp.lean);if(TOUCH&&inp.lean){G.lnT=l>.97&&wy>.8?(G.lnT||0)+dt:0;if(G.lnT>.9)inp.lean=G.lnT=0}
  // egilish: yugursa, sirpansa yoki sakrasa o'zi to'g'rilanadi (telefonda tayoqcha oldinga 0.9 s bosilsa); devor bo'lsa kamroq egiladi
- {let L=inp.lean;if(L&&(G.run||G.slide>0||(G.air||0)>.15)){L=0;if(TOUCH)inp.lean=0}if(L){tm2.set(P.p.x,P.p.y+(G.eh||1.6),P.p.z);aimD.copy(rgt).multiplyScalar(L);L*=clamp((rayWorld(tm2,aimD,LEAN+.24).t-.24)/LEAN,0,1)}G.ln=damp(G.ln||0,L,10,dt);if(abs(G.ln)<.002)G.ln=0}
+ {let L=inp.lean;if(L&&(G.run||G.slide>0||(G.air||0)>.15)){L=0;if(TOUCH||TG().lean)inp.lean=0}if(L){tm2.set(P.p.x,P.p.y+(G.eh||1.6),P.p.z);aimD.copy(rgt).multiplyScalar(L);L*=clamp((rayWorld(tm2,aimD,LEAN+.24).t-.24)/LEAN,0,1)}G.ln=damp(G.ln||0,L,10,dt);if(abs(G.ln)<.002)G.ln=0}
  const ads=inp.aim&&G.rec<=0&&!WP[G.w].kn?1:0;G.ads=damp(G.ads,ads,14,dt);
  const cl=WP[G.w].cl,rk=RUNK[cl]||1;let sp=(G.map?(G.sit?inp.aim?2:2.7:G.run?7.4:inp.aim?2.7:4.9)*((G.run?RUNK:WALKK)[cl]||1):G.sit?inp.aim?2.4:3.2:G.run?8.7*(rk>1.1?1+(rk-1)*.85:1):inp.aim?3.4:5.7)*G.spd*(1-.3*abs(G.ln));if(WD&&WD.water!=null&&P.p.y<-.35)sp*=.6;const tx=(fwd.x*wy+rgt.x*wx)*sp,tz=(fwd.z*wy+rgt.z*wx)*sp;
  if(inp.slide>0&&G.ground&&G.slide<=0&&l>.3){G.slide=.62;const q=hypot(tx,tz)||1;P.v.x=tx/q*12.5*G.spd;P.v.z=tz/q*12.5*G.spd;sfx("jump")}inp.slide=0;
@@ -172,7 +172,7 @@ function stepGun(dt){G.heat=max(0,(G.heat||0)-dt*2.4);G.cool-=dt;let f=inp.fire;
  G.firing=f&&G.rec<=0;
  if(TOUCH&&G.state=="play"){let b=null,bd=.12;const o=cam.position;for(const e of MN.length?MN:foesL){if(!e.see||e.team===0||e.fly)continue;const y=e.p.y+(e.t=="drone"?0:e.t=="heavy"?2:e.t=="crawler"?.4:1.2),dx=e.p.x-o.x,dz=e.p.z-o.z,D=hypot(dx,dz);if(D>(G.map?70:50))continue;let a=(atan2(-dx,-dz)-P.yaw)%(2*PI);if(a>PI)a-=2*PI;if(a<-PI)a+=2*PI;const v=atan2(y-o.y,D)-P.pit,q=hypot(a,v);if(q<bd){bd=q;b=[a,v]}}if(b){P.yaw+=b[0]*min(1,dt*4.5);P.pit+=b[1]*min(1,dt*4.5)}}
  if(G.slT>0){const b=G.slT;G.slT-=dt;if(G.slD-G.slT>=G.hitAt&&G.slD-b<G.hitAt)knifeHit()}
- if(W0.kn){G.rec=0;if(inp.rel){inp.rel=0;if(!(G.insT>0)&&!(G.slT>0)){G.insT=2.6;sfx("ins")}}if(G.cool<=0&&!(G.swT>0)&&!(G.medT>0)){if(f)knife(0);else if(inp.aim){knife(1);if(TOUCH){inp.aim=false;const b=$("t-aim");b&&b.classList.remove("on")}}}f=false}
+ if(W0.kn){G.rec=0;if(inp.rel){inp.rel=0;if(!(G.insT>0)&&!(G.slT>0)){G.insT=2.6;sfx("ins")}}if(G.cool<=0&&!(G.swT>0)&&!(G.medT>0)){if(f)knife(0);else if(inp.aim){knife(1);if(TOUCH||TG().aim){inp.aim=false;const b=$("t-aim");b&&b.classList.remove("on")}}}f=false}
  else if(G.rec>0)stepRel(dt,W0);
  else if((inp.rel&&G.ammo<G.mag||G.ammo<=0)&&!(G.swT>0)){if((G.res[G.w]??1)>0)goRel(W0);else if(G.ammo<=0){const o=G.ws.find(w=>w!=G.w&&(WP[w].kn||(G.am[w]||0)>0||(G.res[w]||0)>0));if(o)setW(o);else if(inp.fire&&!G.emp){G.emp=1;sfx("empty")}}}if(!inp.fire)G.emp=0;
  inp.rel=0;if(f&&G.cool<=0&&G.rec<=0&&G.ammo>0&&!(G.swT>0)&&!(G.medT>0)){shoot()}if(G.rcv>1e-4){const k=G.rcv*min(1,dt*(f?3:9));P.pit-=k;G.rcv-=k}

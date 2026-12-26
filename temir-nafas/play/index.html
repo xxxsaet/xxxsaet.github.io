@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/fonts/games.css">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="style.css">
+<style id="layc"></style>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -63,8 +64,16 @@
     <label class="set">Telefonda avtomatik otish<input id="auto" type="checkbox"></label>
     <div class="set"><span>Botlar darajasi (xaritalar va cheksiz rejim)<small class="dfd"></small></span><div class="dfs"></div></div>
     <p id="dev"></p>
-    <h3>Kompyuterda boshqarish</h3><div id="keys"></div>
+    <div class="tc"><h3>Telefonda boshqarish</h3><div class="set"><span>Tugmalar joyi va o‘lchami<small>Har birini o‘zingizga qulay joyga suring, kattalashtiring yoki xiralashtiring.</small></span><button id="b-lay" class="main">Sozlash</button></div></div>
+    <details id="kbd" open><summary>Kompyuterda boshqarish</summary>
+    <label class="set">To‘liq ekran<input id="fs" type="checkbox"></label>
+    <div class="set"><span>Mo‘ljalga olish</span><div class="dfs" id="tg-aim" role="radiogroup" aria-label="Mo‘ljalga olish"></div></div>
+    <div class="set"><span>Chapga va o‘ngga egilish</span><div class="dfs" id="tg-lean" role="radiogroup" aria-label="Egilish"></div></div>
+    <p id="kbh">Tugmani almashtirish uchun uni bosing, keyin yangi klavisha yoki sichqoncha tugmasini bosing.</p>
+    <div id="keys"></div><div class="kbf"><p id="kbm" role="status"></p><button id="kb-rs">Asliga qaytarish</button></div></details>
     <details id="crd"><summary>Mualliflar</summary></details></section>
+  <section id="s-lay" hidden><i class="gh" id="gh-w">Qurollar</i><i class="gh" id="gh-p">Pauza</i><i class="gh free" id="gh-m">Xarita</i>
+    <div id="lyb"><b id="ly-n" role="status"></b><div class="ly"><span>O‘lchami</span><button id="ly-m" aria-label="Kichikroq">−</button><b id="ly-s"></b><button id="ly-p" aria-label="Kattaroq">+</button></div><div class="ly"><span>Ko‘rinishi</span><button id="ly-om" aria-label="Xiraroq">−</button><b id="ly-o"></b><button id="ly-op" aria-label="Aniqroq">+</button></div><div class="lr"><button id="ly-ok" class="main">Saqlash</button><button id="ly-rs">Asliga qaytarish</button><button id="ly-no">Bekor qilish</button></div></div></section>
   <section id="s-brief" class="card" hidden><small id="brk"></small><h2 id="brn"></h2><p id="brt"></p><ul id="brs"></ul><div class="row"><button id="b-go" class="main">Boshlash</button><button class="back">Orqaga</button></div></section>
   <section id="s-perk" class="wide" hidden><h2 id="pkh"></h2><p>Bittasini tanlang</p><div id="pks"></div></section>
   <section id="s-pause" class="card" hidden><h2>Pauza</h2><div class="row col"><button id="b-res" class="main">Davom etish</button><button id="b-re">Qaytadan boshlash</button><button id="b-pgun">Qurollar</button><button id="b-pset">Sozlamalar</button><button id="b-quit">Chiqish</button></div></section>
@@ -88,6 +97,7 @@
 <script src="war.js"></script>
 <script src="home.js"></script>
 <script src="arsenal.js"></script>
+<script src="ctl.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>
