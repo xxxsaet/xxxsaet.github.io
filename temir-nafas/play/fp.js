@@ -44,8 +44,8 @@ function poseGun(dt){const w=WP[G.w],g=GUN.root,o=GUN.o,t=time,kn=w.kn,a=kn?0:G.
  // nishonga olish: orqa va old nishon chizig'i ko'z o'qiga tushadi
  let ax=0,ay=0,az=0,ar=0;if(!kn){ar=atan2(w.fs[0]-w.rs[0],-(w.fs[1]-w.rs[1]))*-1;const c=cos(ar),s=sin(ar);ay=-(w.rs[0]*c-w.rs[1]*s);az=-(w.rs[0]*s+w.rs[1]*c)-(w.ad||ADD[w.cl])}
  const br=sin(t*1.7)*.0013*lerp(1,.25,a),hs=G.thT>0?bump(0,.12,.5,.95,1-G.thT/.75):0,md=G.medT>0?1:0;G.mdK=damp(G.mdK||0,md,8,dt);
- _fp.set(lerp(HP[0],0,a)+bx+G.sx*.26*bk+hs*.05,lerp(HP[1],ay,a)+by+br-G.land*.12*bk-G.sy*.18*bk-hs*.10-G.mdK*.2,lerp(HP[2],az,a)+hs*.05);
- _fe.set(lerp(0,ar,a)+G.sy*.7*bk-hs*.35-G.mdK*.5,G.sx*.8*bk+hs*.2,lerp(-.015,0,a)+bx*2.2-(G.tilt||0)*bk-hs*.3,"YXZ");
+ _fp.set(lerp(HP[0],0,a)+bx+G.sx*.26*bk+hs*.05,lerp(HP[1],ay,a)+by+br+clamp(G.dip||0,-.5,.5)*.05*bk-G.land*.12*bk-G.sy*.18*bk-hs*.10-G.mdK*.2,lerp(HP[2],az,a)+hs*.05);
+ _fe.set(lerp(0,ar,a)+G.sy*.7*bk-hs*.35-G.mdK*.5,G.sx*.8*bk+hs*.2,lerp(-.015,0,a)+bx*2.2-(G.tilt||0)*bk+clamp(G.dip||0,-.5,.5)*.12*bk-hs*.3,"YXZ");
  if(kn)return poseKnife(dt,o,run,bx,by);
  // ---- harakat klipi ----
  const r=G.rec>0?clamp(1-G.rec/1.35,0,1):-1,[act,ct]=gunAct(w,d,r),R=d.R,nw=d.F.w;if(act!==GUN.act){d.S.set(d.X);GUN.mxT=GUN.act?(act[0]=="f"?.03:.13):0;GUN.act=act}

@@ -13,7 +13,7 @@ const sfx=k=>AC&&!SV.mute&&!(RS[k]&&RS[k]())&&SFX[k]&&SFX[k]();
 function music(dt,hot){if(!AC||SV.mute)return;mus.k=damp(mus.k,hot,1,dt);mus.t-=dt;if(mus.t>0)return;mus.t+=.136;const i=mus.i++,b=[55,55,65.4,49][floor(i/32)%4],q=i%16;if(mus.t<-.5)mus.t=0;if(q%4==0&&mus.k>.3){tn(88,.3*mus.k,.16,34);}if(q%2==0)tn(b*(q==6||q==14?1.5:1),.05+.06*mus.k,.17,b,"sawtooth");if(q%8==4&&mus.k>.5)nz(2200,.09*mus.k,.12,700,"bandpass");if(q%2&&mus.k>.6)nz(8000,.022,.03,7000,"highpass");if(i%32==0){tn(b*2,.05,4.2,b*2.01,"triangle");tn(b*3,.03,4.2,b*2.99,"triangle")}}
 
 /* ---------- holat ---------- */
-let mode="home",G=null,time=0;const inp={x:0,y:0,fire:false,aim:false,jump:0,run:false,slide:0,nade:0,rel:0,med:0,use:0,lx:0,ly:0};
+let mode="home",G=null,time=0;const inp={x:0,y:0,fire:false,aim:false,jump:0,run:false,slide:0,sit:0,lean:0,nade:0,rel:0,med:0,use:0,lx:0,ly:0};
 const P={p:V(),v:V(),yaw:0,pit:0};
 let foesL=[],bolts=[],nades=[],boss=null;
 function clearWorld(){clearWar();mods.forEach(killMod);mods=[];nextS=0;foesL.forEach(e=>scene.remove(e.g));foesL=[];bolts=[];nades.forEach(n=>scene.remove(n.m));nades=[];if(boss){scene.remove(boss.o.g);scene.remove(boss.mark);boss=null}for(const a of[FX.sp,FX.pf,FX.db])a.forEach(s=>s.l=min(s.l,0));FX.bl=[]}
@@ -49,7 +49,7 @@ const FN={man:"Yollanma askar",trooper:"Jangchi robot",heavy:"Og‘ir robot",dro
 function killFoe(e,quiet){if(e.dead)return;e.dead=true;if(!quiet)killCard(FN[e.t]||"Dushman",G.kI||{w:"boom"});scene.remove(e.g);const c=V(e.p.x,e.p.y+(e.t=="drone"?0:1),e.p.z);if(e.t=="man"){scene.add(e.g);CP.push({o:e.o,dt:0,dd:random()<.6?-1:1,keep:7,p:e.p});puffs(c,4,{c:[.3,.24,.2],a:.4,s:.6,g:2.2,l:.6,v:1.5})}else boomFX(c,e.t=="heavy"?1.3:.55);sfx("kill");if(e.t=="crawler"||e.t=="heavy")blast(c,3.4,60,e);if(quiet)return;G.kills++;G.killsM++;G.combo++;G.comboT=4;const v=ceil({man:3,trooper:3,heavy:9,drone:2,turret:4,crawler:2}[e.t]*(1+(G.perk.cred||0)*.3));G.cr+=v;if(G.perk.leech)G.hp=min(G.mhp,G.hp+5*G.perk.leech);if(G.kills%5==0&&G.nad<G.ncap)G.nad++;combo(v)}
 const ceil=Math.ceil;
 function fireBolt(e,from,sp,dmg,to,spr=.03,o={}){dir.subVectors(to,from).normalize();dir.x+=(random()-.5)*spr*2;dir.y+=(random()-.5)*spr;dir.z+=(random()-.5)*spr*2;dir.normalize();bolts.push({p:from.clone(),v:dir.clone().multiplyScalar(sp),dmg,l:4,c:[8,1.8,.5],...o});light(from,5,0xff5030,9);sfx("ebolt")}
-function stepFoes(dt){const pc=tm2.set(P.p.x,P.p.y+1.15,P.p.z).clone();
+function stepFoes(dt){const pc=tm2.set(P.p.x,P.p.y+chestH(),P.p.z).clone();
  for(const m of mods)for(let i=m.spawn.length;i--;){const s=m.spawn[i];if(s.a+P.p.z<78){m.spawn.splice(i,1);spawnFoe(s.t,s.x,s.y,-s.a,s.b,m.d)}}
  for(const e of foesL){if(e.dead)continue;const dx=P.p.x-e.p.x,dz=P.p.z-e.p.z,D=hypot(dx,dz),far=D>(G.m&&G.m.t=="hold"||e.drop?90:44);if(D>90||(e.p.z>P.p.z+38)){if(e.p.z>P.p.z+38&&G.end){e.dead=true;scene.remove(e.g)}continue}
   if(!far)e.on=true;if(G.front!=null&&-e.p.z<G.front){killFoe(e,true);continue}
@@ -59,7 +59,7 @@ function stepFoes(dt){const pc=tm2.set(P.p.x,P.p.y+1.15,P.p.z).clone();
   if(e.on&&!e.drop){e.cd-=dt;e.mt-=dt;
    if(e.t=="man"||e.t=="trooper"||e.t=="heavy"){if(e.mt<0){e.mt=1.2+random()*2.2;const w=e.t=="heavy"?6:9+random()*9;e.tx=clamp(P.p.x+(random()-.5)*12,e.b[0]+.6,e.b[1]-.6);e.tz=clamp(P.p.z-w,e.b[2]+.6,e.b[3]-.6)}
      const mx=e.tx-e.p.x,mz=e.tz-e.p.z,l=hypot(mx,mz),sp=(e.t=="heavy"?1.7:e.bur?1:3.6);let mv=0;if(l>.4){const nx=e.p.x+mx/l*sp*dt,nz=e.p.z+mz/l*sp*dt;let ok=true;const r=e.t=="heavy"?.6:.42;for(const q of near(nz-r,nz+r))if(!q.nb&&nx+r>q.x0&&nx-r<q.x1&&e.p.y+1.4>q.y0&&e.p.y+.3<q.y1){ok=false;break}if(ok){e.p.x=nx;e.p.z=nz;mv=1}else e.mt=min(e.mt,.15)}
-     e.wk+=dt*sp*2.7*mv;if(e.o){e.av=damp(e.av||0,mv*sp,10,dt);const rl=mv?ANG(atan2(mx,mz)-e.yaw):0;if(mv)e.rl=rl;e.kick=max(0,(e.kick||0)-dt*9);animMan(e.o,dt,e.av,e.rl||0,atan2(P.p.y+1.1-e.p.y-1.4,D),"aim",e.kick)}else{const s=sin(e.wk)*.6*mv;e.L.rotation.x=damp(e.L.rotation.x,s,14,dt);e.R.rotation.x=damp(e.R.rotation.x,-s,14,dt);e.g.children[0].position.y=abs(cos(e.wk))*.05*mv}
+     e.wk+=dt*sp*2.7*mv;if(e.o){e.av=damp(e.av||0,mv*sp,10,dt);const rl=mv?ANG(atan2(mx,mz)-e.yaw):0;if(mv)e.rl=rl;e.kick=max(0,(e.kick||0)-dt*9);animMan(e.o,dt,e.av,e.rl||0,atan2(P.p.y+chestH()-e.p.y-1.4,D),"aim",e.kick)}else{const s=sin(e.wk)*.6*mv;e.L.rotation.x=damp(e.L.rotation.x,s,14,dt);e.R.rotation.x=damp(e.R.rotation.x,-s,14,dt);e.g.children[0].position.y=abs(cos(e.wk))*.05*mv}
      if(e.see&&e.cd<0&&!e.bur&&abs(dy)<.5){if(foesL.filter(q=>!q.dead&&q.bur).length>2)e.cd=.25+random()*.4;else{e.bur=e.t=="heavy"?6:3+(e.d>1);e.bt=.32}}
      if(e.bur){e.bt-=dt;if(e.bt<0){e.bt=e.t=="heavy"?.11:.14;e.bur--;const o=e.muz.clone().multiplyScalar(e.g.scale.x).applyAxisAngle(_z.set(0,1,0),e.yaw).add(e.p);_z.set(0,0,1);fireBolt(e,o,27+e.d*3,ES[e.t][1]*da*.8,pc,.045/DF.sk);e.kick=1;if(!e.bur)e.cd=(1.6+random()*1.6)/(1+e.d*.13)/DF.sk}}}
    else if(e.t=="drone"){if(e.mt<0){e.mt=1+random()*1.6;e.tx=clamp(P.p.x+(random()-.5)*16,-11,11);e.tz=P.p.z-8-random()*13;e.ty=max(P.p.y,e.y0-3)+2.4+random()*3}
@@ -95,7 +95,7 @@ function stepBoss(dt){const b=boss;if(!b){for(const m of mods)if(m.boss&&!m.bd&&
    if(free&&D<32&&r<.74){free.st=r<.42?"up":"side";free.t=0;free.k=V(P.p.x,0,P.p.z);if(free.st=="up"){b.mark.visible=true;b.mark.position.set(P.p.x,.06,P.p.z)}else{free.dir=P.p.x>0?-1:1;toast("Sakrang!",.9)}sfx("servo")}
    else if(r<.88||foesL.length>3){b.vol=8+floor(b.d*3);b.vt=0;sfx("servo")}
    else{for(let i=0;i<2+(b.d>1);i++){const e=spawnFoe("drone",(i-.5)*7,5,b.p.z+4,[-11,11,b.p.z+4,b.p.z+50],b.d);e.on=true}}}
-  if(b.vol>0){b.vt-=dt;if(b.vt<0){b.vt=.13;b.vol--;const L=o.lamps.filter(l=>l.hp>0),f=L.length?pick(random,L).g.position:V(0,4,2.6);fireBolt(null,bw(V(f.x,f.y,3.4)),25,9*(1+b.d*.2),V(P.p.x+P.v.x*.25,P.p.y+1.1,P.p.z+P.v.z*.25),.05,{w:.17,len:1.5,c:[9,3.4,.6]})}}
+  if(b.vol>0){b.vt-=dt;if(b.vt<0){b.vt=.13;b.vol--;const L=o.lamps.filter(l=>l.hp>0),f=L.length?pick(random,L).g.position:V(0,4,2.6);fireBolt(null,bw(V(f.x,f.y,3.4)),25,9*(1+b.d*.2),V(P.p.x+P.v.x*.25,P.p.y+chestH(),P.p.z+P.v.z*.25),.05,{w:.17,len:1.5,c:[9,3.4,.6]})}}
  }
  for(const a of o.arms){a.t+=dt;let k=3;
   if(b.dead||b.st=="rise"){a.T.set(a.s*(5+(b.dead?3:0)),b.dead?3:9,7);a.open=damp(a.open,.9,2,dt)}
@@ -110,18 +110,28 @@ function stepBoss(dt){const b=boss;if(!b){for(const m of mods)if(m.boss&&!m.bd&&
 let b_m=null;
 /* ---------- o'yinchi ---------- */
 const fwd=V(),rgt=V();
+// yugurish tezligi qurolga qarab: pichoq eng tez, to'pponcha o'rtacha, qolganlari oddiy
+const RUNK={kn:1.3,pi:1.15,smg:1.04,sg:.97,sr:.9},WALKK={kn:1.12,pi:1.06,smg:1.04,sg:.97,sr:.9};
+// gavda: tik 1.78, o'tirgan 1.15, sirpangan .95; LEAN - egilganda bosh necha metr yonga chiqadi
+const LEAN=.46,bodyH=()=>G.slide>0?.95:G.sit?1.15:1.78,eyeH=()=>G.slide>0?.85:G.sit?1.03:1.64,chestH=()=>G.slide>0?.55:G.sit?.72:1.15,canStand=()=>!hitSolid(1.78);
+const headX=()=>P.p.x+rgt.x*LEAN*(G.ln||0),headZ=()=>P.p.z+rgt.z*LEAN*(G.ln||0);
+function sitTo(v){if(!!G.sit==!!v)return true;if(!v&&!canStand()){toast("Tepada joy yo‘q",.9);return false}G.sit=v?1:0;sfx("step");return true}
 function hitSolid(h){for(const q of near(P.p.z-.4,P.p.z+.4,P.p.x-.4,P.p.x+.4))if(overlap(P.p,.36,h,q))return q;return null}
 function landTer(was,vy){const h=WD.ter(P.p.x,P.p.z),y=WD.water!=null?max(h,-1.1):h;if(P.p.y<=y||was&&P.v.y<=0&&P.p.y-y<.42){if(!was&&vy<-6){G.land=min(.35,-vy*.022);sfx("land")}P.p.y=y;P.v.y=0;G.ground=true;return true}return false}
 function stepPlayer(dt){
  const s=TOUCH?1:1;P.yaw-=inp.lx;P.pit=clamp(P.pit-inp.ly,-1.45,1.45);G.mvx=inp.lx;G.mvy=inp.ly;inp.lx=inp.ly=0;
  fwd.set(-sin(P.yaw),0,-cos(P.yaw));rgt.set(cos(P.yaw),0,-sin(P.yaw));const l=min(1,hypot(inp.x,inp.y)),a=atan2(inp.y,inp.x);const wx=l?cos(a)*l:0,wy=l?sin(a)*l:0;
- G.run=(inp.run||l>.97&&TOUCH)&&wy>.5&&!inp.aim&&!G.firing;const ads=inp.aim&&G.rec<=0&&!WP[G.w].kn?1:0;G.ads=damp(G.ads,ads,14,dt);
- let sp=(G.map?(G.run?7.4:inp.aim?2.7:4.9)*({pi:1.06,kn:1.12,sr:.9,sg:.97,smg:1.04}[WP[G.w].cl]||1):G.run?8.7:inp.aim?3.4:5.7)*G.spd;if(WD&&WD.water!=null&&P.p.y<-.35)sp*=.6;const tx=(fwd.x*wy+rgt.x*wx)*sp,tz=(fwd.z*wy+rgt.z*wx)*sp;
+ if(inp.sit){inp.sit=0;sitTo(!G.sit)}if(G.sit&&(inp.slide>0&&l>.3||inp.jump||inp.run&&wy>.5&&!inp.aim)&&!sitTo(0))inp.jump=inp.slide=0;
+ G.run=(inp.run||l>.97&&TOUCH)&&wy>.5&&!inp.aim&&!G.firing&&!G.sit&&!(TOUCH&&inp.lean);if(TOUCH&&inp.lean){G.lnT=l>.97&&wy>.8?(G.lnT||0)+dt:0;if(G.lnT>.9)inp.lean=G.lnT=0}
+ // egilish: yugursa, sirpansa yoki sakrasa o'zi to'g'rilanadi (telefonda tayoqcha oldinga 0.9 s bosilsa); devor bo'lsa kamroq egiladi
+ {let L=inp.lean;if(L&&(G.run||G.slide>0||(G.air||0)>.15)){L=0;if(TOUCH)inp.lean=0}if(L){tm2.set(P.p.x,P.p.y+(G.eh||1.6),P.p.z);aimD.copy(rgt).multiplyScalar(L);L*=clamp((rayWorld(tm2,aimD,LEAN+.24).t-.24)/LEAN,0,1)}G.ln=damp(G.ln||0,L,10,dt);if(abs(G.ln)<.002)G.ln=0}
+ const ads=inp.aim&&G.rec<=0&&!WP[G.w].kn?1:0;G.ads=damp(G.ads,ads,14,dt);
+ const cl=WP[G.w].cl,rk=RUNK[cl]||1;let sp=(G.map?(G.sit?inp.aim?2:2.7:G.run?7.4:inp.aim?2.7:4.9)*((G.run?RUNK:WALKK)[cl]||1):G.sit?inp.aim?2.4:3.2:G.run?8.7*(rk>1.1?1+(rk-1)*.85:1):inp.aim?3.4:5.7)*G.spd*(1-.3*abs(G.ln));if(WD&&WD.water!=null&&P.p.y<-.35)sp*=.6;const tx=(fwd.x*wy+rgt.x*wx)*sp,tz=(fwd.z*wy+rgt.z*wx)*sp;
  if(inp.slide>0&&G.ground&&G.slide<=0&&l>.3){G.slide=.62;const q=hypot(tx,tz)||1;P.v.x=tx/q*12.5*G.spd;P.v.z=tz/q*12.5*G.spd;sfx("jump")}inp.slide=0;
- G.slide=max(0,G.slide-dt);const k=G.slide>0?1.2:G.ground?11:3.2;P.v.x=damp(P.v.x,G.slide>0?P.v.x*.97:tx,k,dt);P.v.z=damp(P.v.z,G.slide>0?P.v.z*.97:tz,k,dt);
+ if(G.slide>0&&(G.slide-=dt)<=0){G.slide=0;if(!canStand())G.sit=1}const k=G.slide>0?1.2:G.ground?11:3.2;P.v.x=damp(P.v.x,G.slide>0?P.v.x*.97:tx,k,dt);P.v.z=damp(P.v.z,G.slide>0?P.v.z*.97:tz,k,dt);
  G.coy=G.ground?.13:G.coy-dt;G.buf=inp.jump?.14:G.buf-dt;inp.jump=0;if(G.buf>0&&G.coy>0){P.v.y=G.jmp;G.buf=G.coy=0;G.ground=false;G.slide=0;sfx("jump")}
  P.v.y-=(P.v.y<0?24:20)*dt;
- const h=G.slide>0?.95:1.78,plat=G.on;if(plat&&plat.d&&plat.d.vx&&G.ground){P.p.x+=plat.d.vx*dt}
+ const h=bodyH(),plat=G.on;if(plat&&plat.d&&plat.d.vx&&G.ground){P.p.x+=plat.d.vx*dt}
  const wy0=WD?WD.ter(P.p.x,P.p.z):0;for(const ax of["x","z"]){const o=P.p[ax];P.p[ax]+=P.v[ax]*dt;if(WD){const L=(ax=="x"?WD.hx:WD.hz)-1.2,t=WD.ter(P.p.x,P.p.z);if(abs(P.p[ax])>L||WD.water!=null&&t<-1.1&&t<wy0-1e-4||t-P.p.y>.02&&(t-wy0)>abs(P.p[ax]-o)*1.7+.001&&t-P.p.y>.12){P.p[ax]=o;P.v[ax]*=.2;continue}}const q=hitSolid(h);if(q){const up=q.y1-P.p.y;if(up<=.5&&G.ground&&up>0){const y=P.p.y;P.p.y=q.y1+.001;if(hitSolid(h))P.p.y=y;else{G.land=min(.12,up*.4);continue}}
    if(!G.ground&&up<1.15&&up>0&&!q.thin&&!q.nb&&l>.3&&P.v.y<4){P.v.y=max(P.v.y,5.4)}P.p[ax]=o;P.v[ax]*=.2}}
  const vy=P.v.y;P.p.y+=P.v.y*dt;const was=G.ground;G.ground=false;G.on=null;const q=hitSolid(h);if(q){if(P.v.y<=0){P.p.y=q.y1;G.ground=true;G.on=q;if(!was&&vy<-6){G.land=min(.35,-vy*.022);sfx("land")}}else P.p.y=q.y0-h-.001;P.v.y=0}
@@ -130,7 +140,7 @@ function stepPlayer(dt){
  G.sT=(G.sT||0)-dt;if(G.ground&&G.on&&!G.on.d&&!G.on.thin&&!G.on.prop&&G.sT<0&&P.p.x>G.on.x0+.5&&P.p.x<G.on.x1-.5&&P.p.z>G.on.z0+.8&&P.p.z<G.on.z1-.8){G.sT=.2;G.safe.copy(P.p);G.safeM=G.on.mod}
  if(P.p.y<-14&&!WD){const c=G.took;hurt(30);G.inv=1.2;if(G.state=="play"){let z=G.safe;if(G.front!=null){const m=mods.find(m=>m.s>G.front+6&&!m.dead)||mods[mods.length-1];if(-z.z<G.front+6){z=V(0,0,-(m.s+2.5))}G.front=min(G.front,-z.z-24)}P.p.copy(z);P.p.y+=.1;P.v.set(0,0,0);flash(.7);toast("Ehtiyot bo‘ling, pastda tubsizlik")}}
  G.inv=max(0,(G.inv||0)-dt);
- G.air=G.ground?0:(G.air||0)+dt;const v=hypot(P.v.x,P.v.z);if(G.ground&&G.slide<=0){G.step+=v*dt;if(G.step-(G.ls||0)>2.3){G.ls=G.step;if(v>2)stepSnd(v)}}G.v=damp(G.v||0,G.ground?v:0,9,dt)}
+ G.air=G.ground?0:(G.air||0)+dt;const v=hypot(P.v.x,P.v.z);if(G.ground&&G.slide<=0){const B=G.map?7.4:8.7;G.step+=(v>B?B+(v-B)*.45:v)*dt;if(G.step-(G.ls||0)>2.3){G.ls=G.step;if(v>2)stepSnd(v)}}G.v=damp(G.v||0,G.ground?v:0,9,dt)}
 /* ---------- qurol ---------- */
 const aimD=V();
 function aimHit(o,d,L){let t=rayWorld(o,d,L).t,r=null;const tr=(c,R)=>{const x=c.x-o.x,y=c.y-o.y,z=c.z-o.z,b=x*d.x+y*d.y+z*d.z;if(b<0)return-1;const q=x*x+y*y+z*z-b*b;return q>R*R?-1:b-sqrt(R*R-q)};
@@ -138,7 +148,7 @@ function aimHit(o,d,L){let t=rayWorld(o,d,L).t,r=null;const tr=(c,R)=>{const x=c
  for(const e of foesL)if(e.p.z<o.z+30)for(const h of foeHits(e)){const k=tr(h[0],h[1]);if(k>0&&k<t){t=k;r={e,h}}}
  for(const m of mods)for(const q of m.props)if(!q.dead){const k=tr(tmp.set(q.p.x,q.p.y+(q.k=="reactor"?1.2:.55),q.p.z),q.k=="reactor"?1.1:.55);if(k>0&&k<t+.9){t=k;r={q}}}
  if(boss)for(const h of bossHits()){const k=tr(h[0],h[1]);if(k>0&&k<t){t=k;r={b:h}}}return{t,r}}
-function shoot(){const w=WP[G.w],tp=camTP()&&!G.scoped;const kI=()=>({w:G.w,ns:w.cl=="sr"&&G.ads<.82,air:!G.ground&&G.air>.12});G.ammo--;G.shots++;G.cool=G.rate;G.shT=time;G.kick=1;const mv=1+(G.v||0)*.10,base=(w.hip&&G.ads<.8?.016*w.hip:lerp(.0165,.0022,G.ads)*w.spr)*(1+G.heat*.9)*(w.pel?1:mv)+(G.ground?0:.014);
+function shoot(){const w=WP[G.w],tp=camTP()&&!G.scoped;const kI=()=>({w:G.w,ns:w.cl=="sr"&&G.ads<.82,air:!G.ground&&G.air>.12});G.ammo--;G.shots++;G.cool=G.rate;G.shT=time;G.kick=1;const mv=1+(G.v||0)*.10,base=(w.hip&&G.ads<.8?.016*w.hip:lerp(.0165,.0022,G.ads)*w.spr)*(G.sit?.72:1)*(1+G.heat*.9)*(w.pel?1:mv)+(G.ground?0:.014);
  const A=aimRay(),qv=new T.Quaternion().setFromUnitVectors(_z.set(0,0,-1),A.d);_z.set(0,0,1);const mz=tp?muzP():muzW();let any=0,best=null;const n=w.pel||1,hurtBy=new Map;
  for(let i=0;i<n;i++){const sp=w.pel?.052*lerp(1,.72,G.ads):base;const a=random()*2*PI,q=sqrt(random())*sp;aimD.set(cos(a)*q,sin(a)*q,-1).normalize().applyQuaternion(qv);
   const{t,r}=aimHit(A.o,aimD,G.map?260:160),p=A.o.clone().addScaledVector(aimD,t);if(!w.qt&&(w.pel?i<3:w.scope||G.shots%3==0))tracer(mz,p,w.pel?[2.2,1.3,.6]:[6,3.4,1.3],w.scope?.024:w.pel?.008:.014);
@@ -152,10 +162,10 @@ function shoot(){const w=WP[G.w],tp=camTP()&&!G.scoped;const kI=()=>({w:G.w,ns:w
  if(!tp){kickGun(w);if(!w.qt){flashOn(w);lights.gun.intensity=w.cl=="pi"?3.5:5}}casing(w.bolt?.62:w.pump?.36:0);
  if(G.perk.boom&&++G.n8%8==0&&best.t<159){boomFX(best.p,.7);blast(best.p,2.6,28*G.perk.boom);sfx("boom")}
  // tepki: avval tepaga, keyin har qurolning o'z naqshi bo'yicha yonga; silliq qo'llanadi (stepGun)
- const n9=G.heat/.22|0,sd=w.dmg*7.3,rk=lerp(1,.62,G.ads)*w.rec,up=.0072*rk*(n9<9?1:.55),sx=sin(n9*.55+sd)*.0042*rk*min(1,n9/4)+(random()-.5)*.0036*rk;G.rqp=(G.rqp||0)+up*(.85+random()*.3);G.rqy=(G.rqy||0)+sx;G.rcv=(G.rcv||0)+up*.62;G.heat=min(2.6,G.heat+.22);G.shake=max(G.shake,.09*min(3.2,w.rec));sfx(w.snd);if(w.bolt)setTimeout(()=>G&&sfx("bolt"),400);if(w.pump)setTimeout(()=>G&&sfx("pump"),250)}
+ const n9=G.heat/.22|0,sd=w.dmg*7.3,rk=lerp(1,.62,G.ads)*w.rec*(G.sit?.78:1),up=.0072*rk*(n9<9?1:.55),sx=sin(n9*.55+sd)*.0042*rk*min(1,n9/4)+(random()-.5)*.0036*rk;G.rqp=(G.rqp||0)+up*(.85+random()*.3);G.rqy=(G.rqy||0)+sx;G.rcv=(G.rcv||0)+up*.62;G.heat=min(2.6,G.heat+.22);G.shake=max(G.shake,.09*min(3.2,w.rec));sfx(w.snd);if(w.bolt)setTimeout(()=>G&&sfx("bolt"),400);if(w.pump)setTimeout(()=>G&&sfx("pump"),250)}
 // birinchi shaxs qurolining og'zi dunyoda (ikki kamera burchagi farqi hisobga olinadi)
 function muzW(){const z=muzz(G.w),o=GUN.root,p=V(0,z[0],z[1]).applyQuaternion(o.quaternion).add(o.position),k=Math.tan(cam.fov*PI/360)/Math.tan(gcam.fov*PI/360);p.x*=k;p.y*=k;return cam.localToWorld(p)}
-const muzP=()=>{const f=V(-sin(P.yaw)*cos(P.pit),sin(P.pit),-cos(P.yaw)*cos(P.pit));return V(P.p.x+cos(P.yaw)*.12,P.p.y+(G.slide>0?.7:1.38),P.p.z-sin(P.yaw)*.12).addScaledVector(f,.75)};
+const muzP=()=>{const f=V(-sin(P.yaw)*cos(P.pit),sin(P.pit),-cos(P.yaw)*cos(P.pit));return V(headX()+cos(P.yaw)*.12,P.p.y+(G.slide>0?.7:G.sit?.9:1.38),headZ()-sin(P.yaw)*.12).addScaledVector(f,.75)};
 function stepGun(dt){G.heat=max(0,(G.heat||0)-dt*2.4);G.cool-=dt;let f=inp.fire;{const k=min(1,dt*26),a=(G.rqp||0)*k,b=(G.rqy||0)*k;P.pit+=a;P.yaw+=b;G.rqp-=a;G.rqy-=b}
  if(G.heat>1.4)G.smk=.9;if(G.smk>0&&!inp.fire&&!WP[G.w].kn&&!camTP()&&!G.scoped){G.smk-=dt;if(random()<dt*22)puffs(muzW(),1,{c:[.55,.54,.53],a:.09*G.smk,s:.03,g:5,l:.9,v:.06,up:.32})}
  const W0=WP[G.w];if(TOUCH&&SV.auto&&!f&&G.rec<=0&&!(W0.scope&&G.ads<.9)){const A=aimRay(),h=aimHit(A.o,A.d,W0.kn?W0.rch*.95:W0.cl=="sg"?13:G.map?85:60).r;f=!!(h&&(h.e||h.b&&h.b[3]!="hull"||h.q&&h.q.k=="reactor"))}
@@ -166,7 +176,7 @@ function stepGun(dt){G.heat=max(0,(G.heat||0)-dt*2.4);G.cool-=dt;let f=inp.fire;
  else if(G.rec>0)stepRel(dt,W0);
  else if((inp.rel&&G.ammo<G.mag||G.ammo<=0)&&!(G.swT>0)){if((G.res[G.w]??1)>0)goRel(W0);else if(G.ammo<=0){const o=G.ws.find(w=>w!=G.w&&(WP[w].kn||(G.am[w]||0)>0||(G.res[w]||0)>0));if(o)setW(o);else if(inp.fire&&!G.emp){G.emp=1;sfx("empty")}}}if(!inp.fire)G.emp=0;
  inp.rel=0;if(f&&G.cool<=0&&G.rec<=0&&G.ammo>0&&!(G.swT>0)&&!(G.medT>0)){shoot()}if(G.rcv>1e-4){const k=G.rcv*min(1,dt*(f?3:9));P.pit-=k;G.rcv-=k}
- if(inp.nade){inp.nade=0;if(G.nad>0){G.nad--;const m=nadeM();const d=V(0,.13,-1).normalize().applyQuaternion(cam.quaternion);if(camTP())m.position.set(P.p.x,P.p.y+1.6,P.p.z).addScaledVector(d,.9);else m.position.copy(cam.position).addScaledVector(d,.9);scene.add(m);G.thT=.75;nades.push({m,v:d.multiplyScalar(27).add(V(P.v.x*.4,0,P.v.z*.4)),t:0});sfx("nade")}else sfx("empty")}
+ if(inp.nade){inp.nade=0;if(G.nad>0){G.nad--;const m=nadeM();const d=V(0,.13,-1).normalize().applyQuaternion(cam.quaternion);if(camTP())m.position.set(headX(),P.p.y+(G.eh||1.6),headZ()).addScaledVector(d,.9);else m.position.copy(cam.position).addScaledVector(d,.9);scene.add(m);G.thT=.75;nades.push({m,v:d.multiplyScalar(27).add(V(P.v.x*.4,0,P.v.z*.4)),t:0});sfx("nade")}else sfx("empty")}
  stepNades(dt)}
 const nadeM=()=>gm("gr",g=>{g.cyl(0,0,-.12,0,0,.12,.09,PAL.ye,{...PM,n:10});g.sph(0,0,.13,.07,"#ff5a20",GL(6));return g});
 // o'qlash: bo'sh magazinda zatvor ham tortiladi; pompali miltiqqa o'qlar bittalab solinadi
@@ -175,9 +185,9 @@ function stepRel(dt,w){G.rec-=dt*1.35/G.rD;const r=1-G.rec/1.35,put=k=>{const h=
  if(w.shl){const t=r*G.rD-.22,j=clamp(floor(t/.46+.45),0,G.rn);if(j>G.rj){G.rj=j;put(1);sfx("rel2")}if(G.rE&&!G.r3&&t>.46*G.rn+.24){G.r3=1;sfx("pump")}if(inp.fire&&G.ammo>0&&!G.rE&&G.rec>0){G.rec=0;G.cool=max(G.cool,.16)}if(G.rec<=0)G.rec=0;return}
  const C=CLP[w.hc].ev,e=(G.rE&&w.re=="E"&&C.E)||C.T;if(!G.r1&&r>e[0]){G.r1=1;sfx("rel1")}if(!G.r2&&r>e[1]){G.r2=1;sfx("rel2")}if(!G.r3&&r>e[2]){G.r3=1;if(G.rE||w.bolt)sfx(w.bolt?"bolt":"rel3")}if(G.rec<=0){G.rec=0;put(G.mag-G.ammo)}}
 function stepNades(dt){for(const n of nades){n.t+=dt;n.v.y-=15*dt;const L=n.v.length()*dt;dir.copy(n.v).normalize();const h=n.by?rayWorld(n.m.position,dir,L+.1):aimHit(n.m.position,dir,L+.1);if(h.t<L+.1||n.t>3){const p=n.m.position.clone().addScaledVector(dir,min(L,h.t)*.9);n.dead=1;scene.remove(n.m);boomFX(p,1.4);sfx("boom");G.kI={w:"nade"};if(n.by)blastBy(p,6,120,n.by);else blast(p,5.6,135*(1+upg("dmg")*.1));G.kI=null}else{n.m.position.addScaledVector(n.v,dt);n.m.rotation.x+=dt*9;if(random()<dt*60)puffs(n.m.position,1,{c:[.5,.35,.28],a:.5,s:.35,g:2,l:.5,v:.2})}}nades=nades.filter(n=>!n.dead)}
-function poseCam(dt){const h=G.slide>0?.85:1.64;G.eh=damp(G.eh||1.64,h,13,dt);G.land=damp(G.land,0,8,dt);const v=(G.v||0)/8.7,ph=G.step*1.36;G.shake=damp(G.shake,0,5,dt);const s=CALM?0:G.shake*.035;const sn=k=>(sin(time*51+k)+sin(time*37+k*2.3))*.5*s;
- G.tilt=damp(G.tilt||0,-inp.x*.022+(G.slide>0?.09:0),8,dt);cam.position.set(P.p.x+rgt.x*sin(ph)*.035*v,P.p.y+G.eh-G.land*.7+abs(cos(ph))*.05*v,P.p.z+rgt.z*sin(ph)*.035*v);if(G.state=="dead"){const k=sst(0,.8,1.5-G.endT);cam.position.y-=k*1.2}
- cam.rotation.set(P.pit+sn(1)-G.land*.1,P.yaw+sn(4),G.tilt+sn(7)+(G.state=="dead"?.5*sst(0,1,1.5-G.endT):0),"YXZ");if(camTP()&&G.state!="dead"&&!(WP[G.w].scope&&G.ads>.82)){camThird(dt);cam.rotation.x+=sn(1)-G.land*.05;cam.rotation.y+=sn(4)}const tpv=camTP(),f=(W<H?84:tpv?66:70)+(G.run?6:0);G.fov=damp(G.fov||f,lerp(f,WP[G.w].scope?WP[G.w].fov:tpv?50:WP[G.w].fov,WP[G.w].scope?sst(.55,1,G.ads):G.ads),WP[G.w].scope?16:12,dt);cam.fov=G.fov;cam.updateProjectionMatrix();cam.updateMatrixWorld();
+function poseCam(dt){const h=eyeH(),ln=G.ln||0,lx=LEAN*ln;G.eh=damp(G.eh||1.64,h,G.slide>0?13:10,dt);G.dip=G.eh-h;G.land=damp(G.land,0,8,dt);const v=(G.v||0)/8.7,ph=G.step*1.36;G.shake=damp(G.shake,0,5,dt);const s=CALM?0:G.shake*.035;const sn=k=>(sin(time*51+k)+sin(time*37+k*2.3))*.5*s;
+ G.tilt=damp(G.tilt||0,-inp.x*.022+(G.slide>0?.09:0),8,dt);cam.position.set(P.p.x+rgt.x*(sin(ph)*.035*v+lx),P.p.y+G.eh-G.land*.7+abs(cos(ph))*.05*v-.07*abs(ln),P.p.z+rgt.z*(sin(ph)*.035*v+lx));if(G.state=="dead"){const k=sst(0,.8,1.5-G.endT);cam.position.y-=k*1.2}
+ cam.rotation.set(P.pit+sn(1)-G.land*.1,P.yaw+sn(4),G.tilt-.19*ln+sn(7)+(G.state=="dead"?.5*sst(0,1,1.5-G.endT):0),"YXZ");if(camTP()&&G.state!="dead"&&!(WP[G.w].scope&&G.ads>.82)){camThird(dt);cam.rotation.x+=sn(1)-G.land*.05;cam.rotation.y+=sn(4)}const tpv=camTP(),f=(W<H?84:tpv?66:70)+(G.run?6*(RUNK[WP[G.w].cl]>1.1?RUNK[WP[G.w].cl]*1.15:1):0);G.fov=damp(G.fov||f,lerp(f,WP[G.w].scope?WP[G.w].fov:tpv?50:WP[G.w].fov,WP[G.w].scope?sst(.55,1,G.ads):G.ads),WP[G.w].scope?16:12,dt);cam.fov=G.fov;cam.updateProjectionMatrix();cam.updateMatrixWorld();
  // qurol sahnasi osmon aksini to'g'ri ko'rsatsin
  gcam.quaternion.copy(cam.quaternion)}
 /* ---------- maqsad ---------- */
@@ -201,7 +211,7 @@ function goal(dt){const s=-P.p.z,m=G.m,ty=G.end?G.zt:m.t;
   while(mods.length&&mods[0].s+mods[0].len<s-46)killMod(mods.shift())}
  G.since+=dt;if(G.since>4&&G.hp<G.mhp)G.hp=min(G.mhp,G.hp+G.reg*dt);G.comboT-=dt;if(G.comboT<0)G.combo=0}
 function drop(d){const r=random(),t=d>1.1&&r<.12?"heavy":r<.45?"drone":d>.4&&r<.62?"crawler":"trooper";const A=mods.find(q=>q.kind=="arena"&&abs(q.s+22+P.p.z)<60);if(!A){return}const z0=-(A.s+41),z1=-(A.s+5);let x,z,n=0;do{x=(random()*2-1)*10;z=lerp(z0,z1,random())}while(++n<20&&(abs(z-P.p.z)<9||[...near(z-.8,z+.8)].some(q=>x+.8>q.x0&&x-.8<q.x1&&q.y1>.1)));const e=spawnFoe(t,x,t=="drone"?6:0,z,[-11,11,z0,z1],d,t!="drone");e.on=true}
-function stepBolts(dt){const px=P.p.x,pz=P.p.z,hh=G.slide>0?.9:1.75;for(const b of bolts){b.l-=dt;const L=b.v.length()*dt;dir.copy(b.v).normalize();const w=rayWorld(b.p,dir,L+.05);const a=b.p.clone();b.p.addScaledVector(b.v,dt);for(let i=1;i<=3;i++){const k=i/3,x=lerp(a.x,b.p.x,k),y=lerp(a.y,b.p.y,k),z=lerp(a.z,b.p.z,k);if(hypot(x-px,z-pz)<.42&&y>P.p.y&&y<P.p.y+hh){hurt(b.dmg,a.addScaledVector(b.v,-.3));b.l=0;break}}if(b.l>0&&w.t<L+.05){b.l=0;sparks(b.p.copy(a).addScaledVector(dir,w.t),6,5,[8,2,.6])}}bolts=bolts.filter(b=>b.l>0)}
+function stepBolts(dt){const px=P.p.x,pz=P.p.z,hh=G.slide>0?.9:G.sit?1.15:1.75;for(const b of bolts){b.l-=dt;const L=b.v.length()*dt;dir.copy(b.v).normalize();const w=rayWorld(b.p,dir,L+.05);const a=b.p.clone();b.p.addScaledVector(b.v,dt);for(let i=1;i<=3;i++){const k=i/3,x=lerp(a.x,b.p.x,k),y=lerp(a.y,b.p.y,k),z=lerp(a.z,b.p.z,k);if(hypot(x-px,z-pz)<.42&&y>P.p.y&&y<P.p.y+hh){hurt(b.dmg,a.addScaledVector(b.v,-.3));b.l=0;break}}if(b.l>0&&w.t<L+.05){b.l=0;sparks(b.p.copy(a).addScaledVector(dir,w.t),6,5,[8,2,.6])}}bolts=bolts.filter(b=>b.l>0)}
 function step(dt){if(G.map)return stepWar(dt);if(G.slow>0){G.slow-=dt;dt*=.35}time+=dt;G.t+=G.state=="play"?dt:0;if(G.state!="play"){G.endT-=dt;inp.fire=inp.aim=false;inp.x=inp.y=0;if(G.state=="dead"){P.v.x*=.9;P.v.z*=.9}if(G.endT<0){finish();return}}
  stepPlayer(dt);poseCam(dt);if(G.state=="play")stepGun(dt);poseGun(dt);stepCas(dt);poseBody(dt);G.scoped=WP[G.w].scope&&G.ads>.82&&G.state=="play";G.swT=max(0,(G.swT||0)-dt);G.thT=max(0,(G.thT||0)-dt);WIND.value=time;stepFoes(dt);if(G.state!="dead"||boss)stepBoss(dt);stepBolts(dt);goal(dt);
  G.hurt=damp(G.hurt,0,2.2,dt);buildMods(TOUCH?3:4);stepFar(-P.p.z);WALLM.uniforms.t.value=time;music(dt,foesL.some(e=>e.on)||boss||G.front!=null?1:.15)}

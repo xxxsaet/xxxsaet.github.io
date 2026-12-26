@@ -70,7 +70,7 @@ function fk(o,skipArms){const J=o.q.J,b=o.b,n=24;for(let i=0;i<n;i++){const p=BP
 function lodMan(o){const d=o.g.position.distanceTo(cam.position)*(cam.fov/65),w=o.full?0:d<(TOUCH?6:11)?0:d<(TOUCH?20:34)?1:2;if(w!==o.ld){o.ld=w;o.m.geometry=w==0?o.q.m:w==1?o.q.l1:o.q.l2;}}
 const _S=V(),_W=V(),_Qh=new T.Quaternion,_gp=V(),_pl=V(),_eu=new T.Euler;
 // v tezlik, rel yurish yo'nalishi (tanaga nisbatan), pit nishon balandligi
-function animMan(o,dt,v,rel,pit,st,kick=0){if(!o.m){return}lodMan(o);armInit(o.q.J);const b=o.b,back=abs(rel)>1.9,r=v>.35?(back?rel-Math.sign(rel)*PI:rel):0;o.yw=damp(o.yw,clamp(r,-1.1,1.1),9,dt);const duck=st=="slide"||st=="crouch"?1:0,air=st=="air"||st=="chute"?1:0;o.dk=damp(o.dk||0,duck,11,dt);o.ar=damp(o.ar||0,air,8,dt);o.vv=damp(o.vv||0,v,10,dt);
+function animMan(o,dt,v,rel,pit,st,kick=0){if(!o.m){return}lodMan(o);armInit(o.q.J);const b=o.b,back=abs(rel)>1.9,r=v>.35?(back?rel-Math.sign(rel)*PI:rel):0;o.yw=damp(o.yw,clamp(r,-1.1,1.1),9,dt);const duck=st=="slide"||st=="crouch"||o.sit?1:0,ln=o.ln||0,air=st=="air"||st=="chute"?1:0;o.dk=damp(o.dk||0,duck,11,dt);o.ar=damp(o.ar||0,air,8,dt);o.vv=damp(o.vv||0,v,10,dt);
  // qadam aralashmasi: turish, yurish, yugurish
  const V0=o.vv,wi=clamp(1-V0/.9,0,1),ww=clamp(V0/.9,0,1)*clamp((3.1-V0)/1.7,0,1),wr=clamp((V0-5.4)/1.8,0,1),wj=max(0,1-wi-ww-wr);o.rt+=dt;const cyc=ww>wj+wr?V0/1.75:wr>.5?V0/4.4:V0/3.3;o.ph+=dt*(back?-1:1)*cyc*(V0>.25);
  let F=1;const add=(k,ph,w)=>{if(w>.004){clipAdd(o,k,ph,w,F);F=0}},S1=1-o.dk;const la=o.ar;add("idle",o.rt/2.5,wi*S1*(1-la));add("walk",o.ph,ww*S1*(1-la));add("jog",o.ph,wj*S1*(1-la));add("run",o.ph,wr*S1*(1-la));add("cidle",o.rt/2.9,o.dk*(1-la)*clamp(1-V0/1.2,0,1));add("cwalk",o.ph*.8,o.dk*(1-la)*clamp(V0/1.2,0,1));add("air",o.rt/2.5,la);
@@ -78,13 +78,13 @@ function animMan(o,dt,v,rel,pit,st,kick=0){if(!o.m){return}lodMan(o);armInit(o.q
  // pastki tana yurish tomonga, yuqori tana nishonga
  const w=WP[o.gk],pist=w.s=="pist"||w.hd,kn=w.kn,low=st=="low",aim=!low&&!air;o.aw=damp(o.aw||0,aim?1:0,9,dt);const yb=(pist||kn?.12:-.42)*(o.s.lh?-1:1)*o.aw;_q1.setFromAxisAngle(YA,o.yw);for(let i=16;i<24;i++)b[i].quaternion.premultiply(_q1);b[0].quaternion.premultiply(_q1);
  const kk=o.kk=damp(o.kk||0,kick,22,dt),ap=pit*(low?.25:1);
- for(let i=1;i<6;i++){const u=UPW[i],q=b[i].quaternion;q.slerp(_q2.identity(),i<4?.45*o.aw+.1:.6);_eu.set(-ap*u+(i<4?.13*u*o.aw+.05*o.vv*.12*u:0)-kk*.02*u+(i>=4?.05*o.aw:0),(i<4?yb*u/.62:0)+o.yw*(1-u)*.7,i==5&&!pist&&!kn?.12*o.aw*-1:0,"YXZ");q.premultiply(_q3.setFromEuler(_eu))}
- fk(o,1);
+ for(let i=1;i<6;i++){const u=UPW[i],q=b[i].quaternion;q.slerp(_q2.identity(),i<4?.45*o.aw+.1:.6);_eu.set(-ap*u+(i<4?.13*u*o.aw+.05*o.vv*.12*u:0)-kk*.02*u+(i>=4?.05*o.aw:0),(i<4?yb*u/.62:0)+o.yw*(1-u)*.7,(i==5&&!pist&&!kn?.12*o.aw*-1:0)+ln*.62*u,"YXZ");q.premultiply(_q3.setFromEuler(_eu))}
+ if(ln){o.H.x-=ln*.12}fk(o,1);
  for(const c of[6,11]){b[c].quaternion.copy(b[3].quaternion);b[c].position.copy(_v1.fromArray(o.q.J,c*3).sub(_v2.fromArray(o.q.J,9))).applyQuaternion(b[3].quaternion).add(b[3].position)}
  // qurol o'rni
  const J=o.q.J,sh=(i,x,y,z,out)=>out.set(J[i*3]-J[9]+x,J[i*3+1]-J[10]+y,J[i*3+2]-J[11]+z).applyQuaternion(b[3].quaternion).add(b[3].position),gq=_qg,gp=_gp;
  const rl=o.rl=damp(o.rl||0,st=="reload"?1:0,8,dt),lw=o.lw=damp(o.lw||0,low?1:0,7,dt),ta=o.ta=damp(o.ta||0,air?1:0,8,dt);
- _eu.set(ap+kk*.03-lw*.62-rl*(pist?-.12:-.1)-ta*.5,PI+lw*.75,rl*.32+lw*.15,"YXZ");
+ _eu.set(ap+kk*.03-lw*.62-rl*(pist?-.12:-.1)-ta*.5,PI+lw*.75,rl*.32+lw*.15-ln*.3,"YXZ");
  // stvol -z: pitch ishorasi teskari emas, chunki PI ga burilgan
  gq.setFromEuler(_eu);if(kn)gq.multiply(KNG[o.gk].q);
  if(kn){sh(12,.02,-.24,.30,gp);if(o.sl>0){o.sl=max(0,o.sl-dt*2.6);const t=1-o.sl,z=sin(min(1,t*1.6)*PI);gp.x+=.34*sst(.05,.55,t)*z+.0;gp.y+=.22*z;gp.z+=.24*z;_q1.setFromEuler(_eu.set(-.5*z,.9*z-1.6*sst(.1,.6,t)*z,.6*z,"YXZ"));gq.premultiply(_q1)}}
