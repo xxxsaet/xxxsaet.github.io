@@ -51,7 +51,7 @@ $("sens").addEventListener("input",e=>{SV.sens=+e.target.value;save()});$("snd")
 /* ---------- ekran ---------- */
 const mc=$("map").getContext("2d"),bars={hp:document.querySelector(".hp i"),wm:document.querySelector(".wm i"),b:document.querySelector("#boss i"),h:document.querySelector("#hold i")},set=(e,t)=>{if(e.textContent!=t)e.textContent=t};
 function hud(){const g=G,m=g.m,t=T[m.t];set($("oname"),t.ic);set($("otext"),t.tx());$("hold").style.display=g.hold>0?"block":"none";bars.h.style.width=min(100,g.hold*100)+"%";
- bars.hp.style.width=clamp(P.hp/P.mhp*100,0,100)+"%";bars.hp.style.background=P.hp<P.mhp*.3?"#ff4a2e":"";bars.wm.style.width=P.w+"%";set($("perk"),[g.perk.dbl>0&&`Kuch x2: ${Math.ceil(g.perk.dbl)}`,g.perk.shield>0&&`Qalqon: ${Math.ceil(g.perk.shield)}`].filter(Boolean).join(", "));
+ bars.hp.style.width=clamp(P.hp/P.mhp*100,0,100)+"%";bars.hp.style.background=P.hp<P.mhp*.3?"#ff4a2e":"";bars.wm.style.width=P.w+"%";bars.wm.style.background=g.burn?"#ff4a2e":g.warm?"#ff8420":"";set($("perk"),[g.perk.dbl>0&&`Kuch x2: ${Math.ceil(g.perk.dbl)}`,g.perk.shield>0&&`Qalqon: ${Math.ceil(g.perk.shield)}`].filter(Boolean).join(", "));
  const G_=GUNS[P.gun];$("gun").style.visibility=P.sled||g.noGun?"hidden":"visible";set($("ammo"),P.rel>0?"O‘qlanmoqda":P.ammo[P.gun]+"/"+G_.mag);set($("gname"),G_.n);set($("nade"),"Granata: "+P.nade);
  $("cross").style.visibility=P.sled?"hidden":"visible";$("cross").className=inp.aim&&G_.zoom&&!P.sled&&!g.noGun?"scope":"";$("hit").style.opacity=g.hitT>0?1:0;
  const tm=t.tm?t.tm():null;set($("timer"),tm==null?"":`${floor(max(0,tm)/60)}:${String(floor(max(0,tm)%60)).padStart(2,"0")}`);$("timer").style.color=tm!=null&&tm<10&&m.t=="race"?"#ff4a2e":"";

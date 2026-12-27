@@ -218,7 +218,7 @@ const T={
  steal:{ic:"Maxfiy topshiriq",tip:["C tugmasi bilan egilib yuring: ancha kech sezishadi.","O‘q ovozi yaqindagilarni chaqiradi.","Bo‘ron kuchaygan payt eng yaxshi imkoniyat."],star:c=>100+c*10,
   init(c,k){G.stealthy=1;G.ob=[];const n=2+floor(c/4);for(let i=0;i<n;i++){const p=spot(30,66,22);const o=put(SM.core(),p.x,p.z);p.g=SM.coreg();o.add(p.g);p.beam=beam(p);G.ob.push(p);guards(p,2+floor(c/4),c)}},
   up(dt){for(const o of left(G.ob)){o.g.rotation.y+=dt*2;if(holdAt(o,1.6,dt)){fin(o);o.g.visible=false;sfx("get");say(left(G.ob).length?"Olindi! Keyingisiga o‘ting":"Hammasi olindi. Gulxanga qayting!")}}if(!left(G.ob).length&&dist(P,HOME)<6)end("win")},tg:()=>left(G.ob).length?left(G.ob):[HOME],tx(){const l=left(G.ob).length;return l?`Yadrolar: ${G.ob.length-l}/${G.ob.length}`:"Gulxanga qayting"}},
- survive:{ic:"Omon qolish",tip:["Gulxan so‘nmasin: o‘tin olib kelib turing.","To‘lqinlar orasida o‘qlang va choy iching."],star:()=>0,
+ survive:{ic:"Omon qolish",tip:["Gulxan so‘nmasin: o‘tin olib kelib turing.","To‘lqinlar orasida o‘qlang va choy iching.","Gulxan oldida isinasiz, lekin juda yaqin borsangiz kuyasiz."],star:()=>0,
   init(c,k){this.T=70+c*7;G.wv=0;G.wt=5;G.wood=0;for(let i=0;i<4;i++){const p=spot(16,34,8);pick(p.x,p.z,"wood")}},
   up(dt){const F=G.fires[0],c=G.m.c;F.fuel=max(0,F.fuel-dt*(1.7+c*.12));if(!F.fuel&&F.on){F.on=0;F.f.visible=false;say("Gulxan o‘chdi! O‘tin olib keling")}if(G.wood&&dist(P,F)<4.5){F.fuel=min(100,F.fuel+38*G.wood);G.wood=0;F.on=1;F.f.visible=true;sfx("get")}if(G.picks.filter(p=>p.k=="wood").length<3&&random()<dt*.3){const p=near(14,26);pick(p.x,p.z,"wood")}
    G.wt-=dt;if(G.wt<=0&&this.T-G.t>8){G.wv++;G.wt=15-c*.3;const n=min(3+floor((G.wv+c)/2),8);const w=(G.wv+c)%3==1&&c+G.wv>1;if(w)sfx("howl");say(G.wv+"-to‘lqin"+(w?": bo‘rilar":""),1.8);if(alive().length<11)for(let i=0;i<n;i++){const p=near(28,38);spawn(w?"wolf":mix(c,i),p.x,p.z,{hunt:1,fight:1,aw:1,lx:P.x,lz:P.z})}}
@@ -298,8 +298,11 @@ function step(dt){
  if(g.over){g.overT-=dt;for(const e of g.en)if(!e.dead&&!e.boss)pose(e);body(dt);camera();return}
  P.inv-=dt;P.cd-=dt;P.rollCd-=dt;for(const k of["dbl"])if(g.perk[k]>0)g.perk[k]-=dt;
  if(P.sled)sled(dt);else move(dt);
+ // gulxan: oldida isitadi (yaqinroq bo'lsa tezroq), juda yaqinda kuydiradi, ustida juda tez kuydiradi
+ const F=nearestFire(P.x,P.z),fd=F?dist(P,F):99,warm=fd<6.5?1:0,heat=lerp(24,10,clamp((fd-FIRE.near)/(6.5-FIRE.near),0,1));g.warm=warm;
+ g.burn=fd<FIRE.on?2:fd<FIRE.near?1:0;if(g.burn){P.hp-=(g.burn>1?FIRE.hot:FIRE.warm)*dt;P.regen=max(P.regen,1.5);g.hurt=max(g.hurt,g.burn>1?.9:.5);g.burnT=(g.burnT||0)-dt;if(g.burnT<=0){g.burnT=.5;sfx("hurt");puff(P.x,P.y+.8,P.z,"#ff8a2a",g.burn>1?9:4,2);say(g.burn>1?"Olov ustidasiz! Tez chiqing!":"Kuyyapsiz! Olovdan uzoqroq turing",1.2)}if(P.hp<=0)end("lose","Gulxanda kuyib qoldingiz")}
  // sovuq
- let warm=0;for(const f of g.fires)if(f.on&&dist(P,f)<6.5)warm=1;g.warm=warm;const cold=(.62+m.c*.095)*(1+g.gust*.7)*(1-upl("coat")*.11)*(P.sled?.5:1)*(m.c==8?1.15:1);P.w=clamp(P.w+(warm?15:-cold)*dt,0,100);if(P.w<=0){P.hp-=dt*7;P.regen=2;if(P.hp<=0)end("lose","Sovuqdan muzlab qoldingiz")}else if(P.w<25&&!g.cw){g.cw=1;say("Muzlayapsiz! Gulxan yoki choy toping")}if(P.w>50)g.cw=0;
+ const cold=(.62+m.c*.095)*(1+g.gust*.7)*(1-upl("coat")*.11)*(P.sled?.5:1)*(m.c==8?1.15:1);P.w=clamp(P.w+(warm?heat:-cold)*dt,0,100);if(P.w<=0){P.hp-=dt*7;P.regen=2;if(P.hp<=0)end("lose","Sovuqdan muzlab qoldingiz")}else if(P.w<25&&!g.cw){g.cw=1;say("Muzlayapsiz! Gulxan yoki choy toping")}if(P.w>50)g.cw=0;
  P.regen-=dt;if(P.regen<0&&P.hp<P.mhp)P.hp=min(P.mhp,P.hp+dt*(warm?14:5));
  // yig'iladigan narsalar
  g.picks=g.picks.filter(p=>{p.o.rotation.y+=dt*1.5;if(dist(P,p)>2)return true;if(p.k=="med"){if(P.hp>=P.mhp)return true;P.hp=min(P.mhp,P.hp+45);say("+45 jon",1.2)}else if(p.k=="tea"){if(P.w>88)return true;P.w=min(100,P.w+55);say("Issiq choy ichdingiz",1.4)}else if(p.k=="coin"){g.coins+=5}else if(p.k=="wood"){if(g.wood>=3)return true;g.wood++;say("O‘tin olindi. Gulxanga olib boring",1.4)}sfx("get");world.remove(p.o);return false});
@@ -342,4 +345,6 @@ function render(dt){const c=CC,g=G,w=(.35+g.gust*1.1)*(.5+c.storm)*13,W=g.wind;i
  if(wg&&AC){const n=AC.currentTime;wg.gain.setTargetAtTime(SV.mute||paused?0:.05+(.06+g.gust*.16)*(.4+c.storm),n,.4);wf.frequency.setTargetAtTime(260+g.gust*380+sin(g.t*.7)*70,n,.4)}
  ren.render(scene,cam)}
 let paused=false;
+// gulxan markazidan masofa (m) va soniyasiga ketadigan jon
+const FIRE={on:1.3,near:2.4,hot:28,warm:9};
 function nearestFire(x,z){let b=null,q=1e9;for(const f of G.fires)if(f.on){const d=hypot(f.x-x,f.z-z);if(d<q){q=d;b=f}}return b}
