@@ -33,4 +33,5 @@ dl{margin:0 0 28px}dl div{display:flex;justify-content:space-between;gap:20px;pa
 .text{padding:20px var(--g) 60px;max-width:calc(68ch + 2*var(--g))}.text h1{font-size:clamp(28px,4vw,44px);margin-bottom:20px}.text h2{font-size:21px;margin:32px 0 8px}
 [hidden]{display:none!important}
 @media(max-width:760px){.hero,.info,.how{grid-template-columns:minmax(0,1fr)}.hero .pic{height:44vh}.hero .txt{padding:24px var(--g) 30px}nav{gap:16px}}
+@media(max-width:560px){.logo{font-size:15px;line-height:1.15;gap:8px}nav{gap:14px;flex:none}}
 @media(prefers-reduced-motion:reduce){.tile img{transition:none}.tile:hover img{transform:none}}
