@@ -10,6 +10,16 @@ const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const KEY="qor-boroni-v1";
 let SV={stars:{},coins:0,up:{},sec:{},mute:false,sens:1};
 try{SV=Object.assign(SV,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+// eski yulduzlar Oson rejimda olingan deb hisoblanadi; SV.stars missiya ochilishini belgilaydi
+if(!SV.md)SV.md={e:Object.assign({},SV.stars),n:{},h:{}};
+/* Rejimlar: dmg zarar, hp dushman joni, n dushman soni, see ko'rish, cd otish oralig'i, sp tarqalish,
+   rg o'zi to'lish, rf gulxan yonida to'lish, med dori ehtimoli, st yulduz vaqti, ok yulduz uchun jon, T poyga vaqti, gm tanga */
+const MODES={
+ e:{n:"Oson",d:"Jon asta-sekin o‘zi to‘ladi. Dushman kamroq zarar yetkazadi.",dmg:.9,hp:1,n_:1,see:1,cd:1,sp:1,rg:2.5,rf:8,med:.24,box:1,st:1,ok:.4,T:1,tk:.15,gm:1,help:1},
+ n:{n:"Normal",d:"Jon o‘zi to‘lmaydi: gulxan yoki dori kerak.",dmg:1.25,hp:1.15,n_:1.15,see:1.2,cd:.9,sp:.8,rg:0,rf:4,med:.18,box:2,st:.75,ok:.55,T:.78,tk:.15,gm:1.5,help:0},
+ h:{n:"Qiyin",d:"Jonni faqat dori to‘ldiradi. Dushman ko‘p, kuchli va aniq otadi.",dmg:1.65,hp:1.4,n_:1.35,see:1.6,cd:.75,sp:.6,rg:0,rf:0,med:.12,box:2,st:.55,ok:.7,T:.62,tk:.12,gm:2.5,help:0}};
+if(!MODES[SV.diff])SV.diff="n";
+const cnt=n=>max(1,Math.round(n*G.D.n_)),starT=(m,D)=>Math.round(T[m.t].star(m.c)*D.st/5)*5;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}};
 const done=()=>Object.keys(SV.stars).length,secN=()=>Object.keys(SV.sec).length;
 const upl=k=>SV.up[k]||0;
@@ -73,11 +83,11 @@ function beam(p,h=26){const m=new T3.Mesh(g_("beam",()=>{const g=new T3.Cylinder
 
 function build(id,menu){
  const m=MS[id];CC=CH[m.c];clearWorld();
- G={m,id,menu,seed:id+11,rng:rngOf(id*977+13),t:0,obs:[],used:[{x:0,z:0,r:6}],fires:[],hides:[],en:[],bolts:[],nades:[],picks:[],rolls:[],bombs:[],allies:[],rings:[],over:0,overT:0,kills:0,heads:0,coins:0,comboN:0,comboT:0,best:0,shots:0,spotted:0,gust:0,gustT:9,warned:0,noise:0,evT:14+random()*20,evDone:0,white:0,perk:{},hurt:0,shake:0,hold:0,found:0,toast:[],msgT:0,log:[]};
+ G={m,id,menu,D:MODES[SV.diff],dk:SV.diff,seed:id+11,rng:rngOf(id*977+13),t:0,obs:[],used:[{x:0,z:0,r:6}],fires:[],hides:[],en:[],bolts:[],nades:[],picks:[],rolls:[],bombs:[],allies:[],rings:[],over:0,overT:0,kills:0,heads:0,coins:0,comboN:0,comboT:0,best:0,shots:0,spotted:0,gust:0,gustT:9,warned:0,noise:0,evT:14+random()*20,evDone:0,white:0,perk:{},hurt:0,shake:0,hold:0,found:0,toast:[],msgT:0,log:[]};
  const g=G,c=CC,R=G.rng;
  if(c.lake){const a=R()*6.28;G.lake={x:cos(a)*46,z:sin(a)*46,r:c.lake}}
  G.wa=R()*6.28;G.wind={x:cos(G.wa),z:sin(G.wa)};
- P={x:0,z:5,y:0,vx:0,vz:0,kx:0,kz:0,ry:PI,hp:0,mhp:100+upl("hp")*15+(secN()>=60?30:0),w:100,inv:0,crouch:0,roll:0,rollCd:0,gun:0,ammo:GUNS.map(x=>x.mag),cd:0,rel:0,nade:2+upl("nade"),hid:0,ph:0,regen:0,step:0,sled:null};P.mhp=floor(P.mhp*(1+.2*min(3,fails[id]||0)));P.hp=P.mhp;yaw=0;pitch=-.06;
+ P={x:0,z:5,y:0,vx:0,vz:0,kx:0,kz:0,ry:PI,hp:0,mhp:100+upl("hp")*15+(secN()>=60?30:0),w:100,inv:0,crouch:0,roll:0,rollCd:0,gun:0,ammo:GUNS.map(x=>x.mag),cd:0,rel:0,nade:2+upl("nade"),hid:0,ph:0,regen:0,step:0,sled:null};P.mhp=floor(P.mhp*(1+(G.D.help?.2*min(3,fails[id]||0):0)));P.hp=P.mhp;yaw=0;pitch=-.06;
  for(let i=4;i>=0;i--)if(hasGun(i)&&i!=3&&i!=2){P.gun=i;break}
  // uy va gulxan
  const hs=[[0,-9,0],[-11,-5,.7],[11,-4,-.7],[-13,8,1.6],[13,9,-1.7]];for(let i=0;i<(menu?min(3,c.houses):c.houses);i++){const[x,z,r]=hs[i];put(SM.house(),x,z,r);world.children[world.children.length-1].add(SM.win());obs(x,z,2.9,5,"house")}
@@ -90,6 +100,7 @@ function build(id,menu){
   const nb=m.t=="hide"||m.t=="steal"?34:13;for(let i=0;i<nb;i++){const p=spot(10,72,5.5);G.hides.push(p);put(SM.bush(),p.x,p.z,R()*6)}
   if(m.t!="race"){const p=spot(28,72,8);const b=put(SM.crate(),p.x,p.z,R()*6);b.add(SM.crateg());b.scale.setScalar(.85);G.secret={x:p.x,z:p.z,o:b,t:0}}
   for(let i=0;i<4;i++){const p=spot(14,70,6);pick(p.x,p.z,i<2?"tea":"coin")}
+  if(m.t!="race")for(let i=0;i<G.D.box;i++){const p=spot(16,60,6);pick(p.x,p.z,"med")}
  }
  // daraxt va toshlar
  const free=(x,z,r)=>hypot(x,z)>17&&!(G.lake&&hypot(x-G.lake.x,z-G.lake.z)<G.lake.r+5)&&G.used.every(u=>hypot(u.x-x,u.z-z)>r+(u.r||0)*.5+2)&&!road(x,z);
@@ -120,17 +131,17 @@ const say=(s,t=2.6)=>{if(!G)return;G.toast=s;G.msgT=t};
 /* ---------- dushmanlar ---------- */
 const ET={grunt:{hp:42,sp:3.1,rg:27,h:1.9,r:.62,hy:1.72,hr:.34,coin:2,cd:1.9,burst:3,dmg:7},heavy:{hp:150,sp:2.2,rg:20,h:2.7,r:.95,hy:2.5,hr:.42,coin:5,cd:2.3,burst:6,dmg:7},sniper:{hp:36,sp:2.4,rg:62,h:2,r:.62,hy:1.8,hr:.36,coin:4,cd:3.2,dmg:26},drone:{hp:26,sp:5,rg:22,h:.9,r:.75,hy:.2,hr:.01,coin:3,cd:1.7,burst:2,dmg:6,fly:3.6},gold:{hp:70,sp:6.6,rg:0,h:1.7,r:.6,hy:1.5,hr:.34,coin:30,cd:9},wolf:{hp:34,sp:7,rg:1.9,h:1.3,r:.7,hy:1.08,hr:.36,coin:2,cd:1.3,dmg:10}};
 function spawn(k,x,z,o={}){const d=ET[k],c=G.m.c,u=k=="wolf"?wolf("w"+(c>=8?1:0),c>=8?"#e2ebef":"#5f6f79",c==5||c==8?"#ffe14d":"#ff5a2a"):k=="drone"?drone():robot(k);
- const s=1+c*.1;const e=Object.assign({k,d,u,x,z,hx:x,hz:z,hp:d.hp*s,mhp:d.hp*s,ry:random()*6.28,aw:0,fight:0,lost:0,cd:.6+random()*1.5,burst:0,bt:0,ph:random()*6,st:0,los:0,lt:random()*.2,wt:0,tx:x,tz:z,lx:x,lz:z,fl:0,sd:random()<.5?1:-1},o);
+ const s=(1+c*.1)*G.D.hp;const e=Object.assign({k,d,u,x,z,hx:x,hz:z,hp:d.hp*s,mhp:d.hp*s,ry:random()*6.28,aw:0,fight:0,lost:0,cd:.6+random()*1.5,burst:0,bt:0,ph:random()*6,st:0,los:0,lt:random()*.2,wt:0,tx:x,tz:z,lx:x,lz:z,fl:0,sd:random()<.5?1:-1},o);
  e.y=gy(x,z)+(d.fly||0);world.add(u.g);u.g.position.set(x,e.y,z);G.en.push(e);return e}
 const near=(r0,r1)=>{for(let i=0;i<30;i++){const a=random()*6.28,r=lerp(r0,r1,random()),x=P.x+cos(a)*r,z=P.z+sin(a)*r;if(hypot(x,z)<78&&!G.obs.some(o=>hypot(o.x-x,o.z-z)<o.r+1))return{x,z}}const l=hypot(P.x,P.z)||1;return{x:P.x-P.x/l*r0,z:P.z-P.z/l*r0-1}};
 function mix(c,i){const l=["grunt"];if(c>=1&&i%4==2)return"drone";if(c>=2&&i%5==3)return"heavy";if(c>=4&&i%6==4)return"sniper";return l[0]}
 function squad(p,n,c,o){for(let i=0;i<n;i++){const a=i/n*6.28+G.rng();spawn(mix(c,i+(G.sq=(G.sq||0)+1)),p.x+cos(a)*(3.5+G.rng()*3),p.z+sin(a)*(3.5+G.rng()*3),Object.assign({hx:p.x,hz:p.z},o))}}
 function losClear(ax,az,bx,bz,ya,yb){const dx=bx-ax,dz=bz-az,L=dx*dx+dz*dz||1;for(const o of G.obs){const t=((o.x-ax)*dx+(o.z-az)*dz)/L;if(t<=.02||t>=.98)continue;if(hypot(ax+dx*t-o.x,az+dz*t-o.z)<o.r&&lerp(ya,yb,t)<gy(o.x,o.z)+o.h)return false}return true}
-function hurtP(d,x,z,why){if(P.inv>0||G.over)return;const b=G.perk.shield;if(b>0){const u=min(b,d);G.perk.shield-=u;d-=u}P.hp-=d;P.regen=5;G.hurt=1;G.shake=.35;if(d>0)sfx("hurt");if(x!=null){const l=hypot(P.x-x,P.z-z)||1;P.kx+=(P.x-x)/l*d*.35;P.kz+=(P.z-z)/l*d*.35}if(P.hp<=0)end("lose",why||"Kuchingiz tugadi")}
+function hurtP(d,x,z,why){if(P.inv>0||G.over)return;d*=G.D.dmg;const b=G.perk.shield;if(b>0){const u=min(b,d);G.perk.shield-=u;d-=u}P.hp-=d;P.regen=5;G.hurt=1;G.shake=.35;if(d>0)sfx("hurt");if(x!=null){const l=hypot(P.x-x,P.z-z)||1;P.kx+=(P.x-x)/l*d*.35;P.kz+=(P.z-z)/l*d*.35}if(P.hp<=0)end("lose",why||"Kuchingiz tugadi")}
 function hurtE(e,d,crit,from){if(e.dead||e.gone)return;if(e.boss&&e.stun>0)d*=1.6;if(G.perk.dbl>0)d*=2;e.hp-=d;e.fl=.09;if(from!="pet"){$("hit").className=e.hp<=0?"k":"";G.hitT=.16;sfx(crit?"crit":"hit")}
  if(!e.fight){e.fight=1;e.aw=1;e.lx=P.x;e.lz=P.z}
  if(e.hp<=0){e.dead=1;G.kills++;if(crit)G.heads++;G.comboN=G.comboT>0?G.comboN+1:1;G.comboT=4;G.best=max(G.best,G.comboN);const y=e.y+(e.d.h||2)*.5;puff(e.x,y,e.z,e.k=="wolf"?"#ffffff":"#ff8a3c",14,5);puff(e.x,y,e.z,"#5d717d",8,4);sfx("kill");
-  const n=(e.d.coin||0)*(G.comboN>=3?2:1);G.coins+=n;if(random()<.2&&e.k!="gold")pick(e.x,e.z,"med");if(e.k=="gold")say("Oltin robot yiqildi: +"+n+" tanga");if(!e.boss)world.remove(e.u.g)}}
+  const n=(e.d.coin||0)*(G.comboN>=3?2:1);G.coins+=n;if(random()<G.D.med&&e.k!="gold")pick(e.x,e.z,"med");if(e.k=="gold")say("Oltin robot yiqildi: +"+n+" tanga");if(!e.boss)world.remove(e.u.g)}}
 function alertAll(x,z,r){for(const e of G.en)if(!e.dead&&!e.fight&&hypot(e.x-x,e.z-z)<r){e.aw=max(e.aw,.7);e.lx=x;e.lz=z;e.sus=5}}
 function puff(x,y,z,c,n=8,s=3){for(let i=0;i<n;i++){const p=parts[pi=(pi+1)%220];p.x=x;p.y=y;p.z=z;p.vx=(random()-.5)*2*s;p.vy=random()*s;p.vz=(random()-.5)*2*s;p.l=p.m=.4+random()*.5;p.c=c;p.n=1}}
 function trace(a,b,c="#fff0c0",w=.035){const m=tracers.find(q=>q.l<=0)||tracers[0];const d=a.distanceTo(b);m.position.copy(a).lerp(b,.5);m.lookAt(b);m.scale.set(w,w,d);m.material.color.set(c);m.l=.09;m.visible=true}
@@ -138,10 +149,10 @@ function boom(x,y,z,r,d,own){sfx("boom");puff(x,y,z,"#ffb02e",16,9);puff(x,y,z,"
  const m=new T3.Mesh(sph(1),new T3.MeshBasicMaterial({color:0xffd28a,transparent:true,fog:false}));m.own=0;m.position.set(x,y,z);world.add(m);G.rings.push({o:m,t:.28,m:.28,r:r*1.6,k:"b"})}
 function bolt(x,y,z,tx,ty,tz,sp,dmg,k){const d=hypot(tx-x,ty-y,tz-z)||1,o=k=="ice"?mesh(g_("iceb",()=>merge([[sph(0),"#a8e4f2",0,0,0,1.1]]))):model("bolt",()=>[[sph(0),"#ff4a22",0,0,0,.24,.24,.7]],GLOW,false);o.position.set(x,y,z);o.lookAt(tx,ty,tz);world.add(o);G.bolts.push({o,x,y,z,vx:(tx-x)/d*sp,vy:(ty-y)/d*sp+(k=="ice"?d*.21:0),vz:(tz-z)/d*sp,l:4,dmg,k})}
 
-function visR(e){return(34+G.m.c)*(1-.6*G.gust)*(G.white>0?.3:1)*(P.crouch?.6:1)*(CC.night?.8:1)}
+function visR(e){return(34+G.m.c)*(1-.6*G.gust)*(G.white>0?.3:1)*(P.crouch?.6:1)*(CC.night?.8:1)*(.8+.2*G.D.see)}
 function sense(e,dt){ // ko'rish: masofa, burchak, to'siq, buta
  const d=dist(e,P);e.pd=d;e.lt-=dt;if(e.lt<=0){e.lt=.14;const R=visR(e)*(e.fight?1.5:1),a=abs(angd(e.ry,atan2(P.x-e.x,P.z-e.z)));e.los=(P.hid?d<2.4:d<R&&(e.fight||a<1.15||d<3.5))&&losClear(e.x,e.z,P.x,P.z,e.y+1.5,P.y+(P.crouch?.8:1.4))}
- if(e.los){e.lost=0;e.lx=P.x;e.lz=P.z;if(!e.fight){e.aw+=dt*(.5+1.7*clamp(1-d/30,0,1));e.sus=3;if(e.aw>=1){e.fight=1;G.spotted++;if(G.stealthy){sfx("alert");say("Sizni ko‘rib qolishdi!");}alertAll(e.x,e.z,16)}}}
+ if(e.los){e.lost=0;e.lx=P.x;e.lz=P.z;if(!e.fight){e.aw+=dt*G.D.see*(.5+1.7*clamp(1-d/30,0,1));e.sus=3;if(e.aw>=1){e.fight=1;G.spotted++;if(G.stealthy){sfx("alert");say("Sizni ko‘rib qolishdi!");}alertAll(e.x,e.z,16)}}}
  else{if(!e.fight)e.aw=max(0,e.aw-dt*.22);else{e.lost+=dt;if(e.lost>(G.m.t=="hide"?5:9)&&!e.hunt){e.fight=0;e.aw=.5;e.sus=5;e.hx=e.lx;e.hz=e.lz}}}}
 function walk(e,tx,tz,sp,dt,r=.6){const dx=tx-e.x,dz=tz-e.z,l=hypot(dx,dz);if(l<.3)return true;let mx=dx/l,mz=dz/l;if(!e.d.fly){let sx=0,sz=0;for(const o of G.obs){const ox=o.x-e.x,oz=o.z-e.z,q=hypot(ox,oz),R=o.r+2.2;if(q<R&&ox*mx+oz*mz>0){const s=(ox*mz-oz*mx>0?-1:1)*(R-q)/2.2*1.6;sx+=mz*s;sz-=mx*s}}mx+=sx;mz+=sz}
  const n=hypot(mx,mz)||1;e.x+=mx/n*sp*dt;e.z+=mz/n*sp*dt;if(!e.d.fly){const q=push(e.x,e.z,e.d.r*.8);e.x=q.x;e.z=q.z}e.mv=1;e.ph+=dt*sp*2;e.ry+=angd(e.ry,atan2(mx,mz))*min(1,dt*8);return l<1.2}
@@ -164,8 +175,8 @@ function enemy(e,dt){
    if(e.burst<=0&&!e.aim){if(q>want+4)walk(e,P.x,P.z,d.sp*1.25,dt);else if(q<want-6&&e.k!="heavy")walk(e,e.x*2-P.x,e.z*2-P.z,d.sp,dt);else{const a=atan2(e.x-P.x,e.z-P.z)+e.sd*.35;if(random()<dt*.5)e.sd*=-1;walk(e,P.x+sin(a)*q,P.z+cos(a)*q,d.sp*.7,dt)}}
    e.ry+=angd(e.ry,atan2(P.x-e.x,P.z-e.z))*min(1,dt*7);
    if(e.k=="sniper"){if(e.cd<=0){e.aim=(e.aim||0)+dt;if(!e.laser){e.laser=model("laser",()=>[[box(),"#ff2a12",0,0,.5,1,1,1]],GLOW,false);world.add(e.laser);sfx("warn")}const y=e.y+1.6;if(e.aim<1.15){e.ax=P.x;e.ay=P.y+1;e.az=P.z}e.laser.position.set(e.x,y,e.z);e.laser.lookAt(e.ax,e.ay,e.az);const w=e.aim>1.15?.09:.025;e.laser.scale.set(w,w,hypot(e.ax-e.x,e.az-e.z));if(e.aim>1.5){trace(new T3.Vector3(e.x,y,e.z),new T3.Vector3(e.ax,e.ay,e.az),"#ff4a22",.08);sfx("gun3");if(hypot(P.x-e.ax,P.z-e.az)<.95&&P.roll<=0)hurtP(d.dmg+G.m.c,e.x,e.z,"Mergan nishonga oldi");e.aim=0;e.cd=d.cd;world.remove(e.laser);e.laser=null}}}
-   else{if(e.cd<=0&&q<d.rg*1.3){e.burst=d.burst;e.cd=d.cd+random()*.9-G.m.c*.06;e.bt=.28}
-    if(e.burst>0){e.bt-=dt;if(e.bt<=0){e.burst--;e.bt=e.k=="heavy"?.09:.15;const s=q*.045,v=.35*q/27;bolt(e.x+sin(e.ry)*.7,e.y+(d.fly?0:1.2),e.z+cos(e.ry)*.7,P.x+P.vx*v+(random()-.5)*2*s,P.y+(P.crouch?.75:1.05)+(random()-.5)*s*.5,P.z+P.vz*v+(random()-.5)*2*s,25+G.m.c*.6,(d.dmg+G.m.c*.5)*.85);sfx("bolt")}}}}
+   else{if(e.cd<=0&&q<d.rg*1.3){e.burst=d.burst;e.cd=(d.cd+random()*.9-G.m.c*.06)*G.D.cd;e.bt=.28}
+    if(e.burst>0){e.bt-=dt;if(e.bt<=0){e.burst--;e.bt=e.k=="heavy"?.09:.15;const s=q*.045*G.D.sp,v=.35*q/27;bolt(e.x+sin(e.ry)*.7,e.y+(d.fly?0:1.2),e.z+cos(e.ry)*.7,P.x+P.vx*v+(random()-.5)*2*s,P.y+(P.crouch?.75:1.05)+(random()-.5)*s*.5,P.z+P.vz*v+(random()-.5)*2*s,25+G.m.c*.6,(d.dmg+G.m.c*.5)*.85);sfx("bolt")}}}}
   else{drop(e);e.burst=0;if(e.hunt){e.lx=P.x;e.lz=P.z}walk(e,e.lx,e.lz,d.sp*1.1,dt)}}
  else{drop(e);if(e.sus>0){e.sus-=dt;if(e.los)e.ry+=angd(e.ry,atan2(P.x-e.x,P.z-e.z))*min(1,dt*3);else if(e.aw>.35)walk(e,e.lx,e.lz,d.sp*.75,dt);else e.ry+=dt*.8}else wander(e,dt,d.sp*.5)}
  sep(e,1.8);pose(e)}
@@ -179,7 +190,7 @@ function pose(e){const u=e.u,d=e.d;const gyy=gy(e.x,e.z);e.y=d.fly?lerp(e.y,gyy+
  const f=e.fl>0?1.12:1;u.g.scale.setScalar((e.s0=e.s0||u.g.scale.x)*f)}
 
 /* ---------- bosslar ---------- */
-function spawnBoss(k,hpK=1){const c=G.m.c,p=k=="yeti"?{x:0,z:-34}:{x:0,z:-38};const u=k=="yeti"?yeti():mech(),hp=(900+c*330)*hpK;G.obs=G.obs.filter(o=>hypot(o.x-p.x,o.z-p.z)>4);const e={k,boss:1,d:{r:k=="yeti"?1.7:1.6,h:4.8,coin:40},u,x:p.x,z:p.z,y:0,hp,mhp:hp,ry:0,cd:3,st:"walk",sT:0,ph:0,fl:0,stun:0,fight:1,aw:1,n:0};G.en.push(e);world.add(u.g);G.boss=e;$("bname").textContent=e.name=c==9?(k=="yeti"?"Bo‘ron shohi":"“Ayoz”"):G.m.n;return e}
+function spawnBoss(k,hpK=1){const c=G.m.c,p=k=="yeti"?{x:0,z:-34}:{x:0,z:-38};const u=k=="yeti"?yeti():mech(),hp=(900+c*330)*hpK*G.D.hp;G.obs=G.obs.filter(o=>hypot(o.x-p.x,o.z-p.z)>4);const e={k,boss:1,d:{r:k=="yeti"?1.7:1.6,h:4.8,coin:40},u,x:p.x,z:p.z,y:0,hp,mhp:hp,ry:0,cd:3,st:"walk",sT:0,ph:0,fl:0,stun:0,fight:1,aw:1,n:0};G.en.push(e);world.add(u.g);G.boss=e;$("bname").textContent=e.name=c==9?(k=="yeti"?"Bo‘ron shohi":"“Ayoz”"):G.m.n;return e}
 function boss(e,dt){const c=G.m.c,q=dist(e,P),toP=atan2(P.x-e.x,P.z-e.z),rage=e.hp<e.mhp*.45,sp=1+c*.03+(rage?.2:0);e.pd=q;e.stun-=dt;const u=e.u;
  if(rage&&!e.rg){e.rg=1;sfx("roar");say(e.k=="yeti"?"U g‘azablandi!":"Qo‘shimcha kuchlar chaqirildi!");const n=2+floor(c/3);for(let i=0;i<n;i++){const p=near(16,26);spawn(e.k=="yeti"?"wolf":"drone",p.x,p.z,{hunt:1,fight:1,aw:1})}}
  const turn=v=>e.ry+=angd(e.ry,toP)*min(1,dt*v);let aL=0,aR=0;
@@ -197,7 +208,7 @@ function boss(e,dt){const c=G.m.c,q=dist(e,P),toP=atan2(P.x-e.x,P.z-e.z),rage=e.
 function strike(x,z,t,d){const o=new T3.Mesh(g_("ring",()=>new T3.RingGeometry(.86,1,28).rotateX(-PI/2)),g_("ringM",()=>new T3.MeshBasicMaterial({color:0xff2a12,fog:false,side:T3.DoubleSide,depthTest:false})));o.position.set(x,gy(x,z)+.15,z);o.scale.setScalar(3.6);world.add(o);G.rings.push({o,t,m:t,x,z,d,k:"s"})}
 
 /* ---------- missiya turlari ---------- */
-const guards=(p,n,c)=>squad(p,n,c);
+const guards=(p,n,c)=>squad(p,cnt(n),c);
 const left=l=>l.filter(o=>!o.done);
 function holdAt(o,sec,dt,r=2.7){if(dist(P,o)<r){o.t=(o.t||0)+dt;G.hold=o.t/sec;return o.t>=sec}o.t=max(0,(o.t||0)-dt*.5);return false}
 const nearest=l=>{let b=null,q=1e9;for(const o of l){const d=dist(P,o);if(d<q){q=d;b=o}}return b};
@@ -206,13 +217,13 @@ const fin=(o)=>{o.done=1;if(o.beam)world.remove(o.beam);G.hold=0};
 const HOME={x:0,z:0};
 const T={
  clear:{ic:"Otishma",tip:["Robotlarning boshiga oting: zarar ikki baravar.","Daraxt va toshlar o‘qdan himoya qiladi.","Ketma-ket yiqitsangiz, tangalar ko‘payadi."],star:c=>70+c*10,
-  init(c,k){this.n=5+c+floor(k/4);let r=this.n;while(r>0){const n=min(r,3+floor(c/4));squad(spot(28,58,20),n,c);r-=n}},
+  init(c,k){this.n=cnt(5+c+floor(k/4));let r=this.n;while(r>0){const n=min(r,3+floor(c/4));squad(spot(28,58,20),n,c);r-=n}},
   up(){const l=alive().filter(e=>!e.ev);if(l.length<=2)l.forEach(e=>{e.fight=1;e.hunt=1});if(!l.length)end("win")},tg:()=>alive().filter(e=>!e.ev),tx(){return"Dushmanlar qoldi: "+alive().filter(e=>!e.ev).length}},
  wolves:{ic:"Bo‘ri ovi",tip:["Bo‘rilar olovdan qo‘rqadi. Gulxan yonida nafas oling.","Bo‘ri sakraganda Bo‘shliq tugmasi bilan chetga dumalang."],star:c=>75+c*8,
-  init(c,k){this.n=8+floor(c*1.5)+floor(k/4);G.pool=this.n;for(let i=0;i<min(3+floor(c/3),this.n);i++){const p=spot(30,46,6);spawn("wolf",p.x,p.z,{hunt:1});G.pool--}},
+  init(c,k){this.n=cnt(8+floor(c*1.5)+floor(k/4));G.pool=this.n;for(let i=0;i<min(3+floor(c/3),this.n);i++){const p=spot(30,46,6);spawn("wolf",p.x,p.z,{hunt:1});G.pool--}},
   up(){const a=alive().filter(e=>!e.ev).length;if(G.pool>0&&a<3+floor(G.m.c/3)){G.pool--;const p=near(28,40);spawn("wolf",p.x,p.z,{hunt:1})}else if(!a&&!G.pool)end("win")},tg:()=>alive().filter(e=>!e.ev),tx(){return"Bo‘rilar qoldi: "+(G.pool+alive().filter(e=>!e.ev).length)}},
  hide:{ic:"Yashirinish",tip:["Oq uyum va butalar ichida egiling: sizni ko‘rmay qolishadi.","Kuchli shamolda dushmanlar yomon ko‘radi. O‘shanda yuring.","Orqadan egilib boring va o‘q tugmasini bosing: jimgina yiqitasiz."],star:()=>0,
-  init(c,k){G.stealthy=1;G.noGun=1;this.T=55+c*6;const n=4+floor(c*.7);for(let i=0;i<n;i++){const p=spot(24,56,12);spawn(c>=1&&i%3==2?"drone":"grunt",p.x,p.z,{roam:16})}G.scan=12},
+  init(c,k){G.stealthy=1;G.noGun=1;this.T=55+c*6;const n=cnt(4+floor(c*.7));for(let i=0;i<n;i++){const p=spot(24,56,12);spawn(c>=1&&i%3==2?"drone":"grunt",p.x,p.z,{roam:16})}G.scan=12},
   up(dt){G.scan-=dt;if(G.scan<=0){G.scan=13;const l=alive().filter(e=>!e.fight),e=l[floor(random()*l.length)];if(e){const a=random()*6.28;e.hx=P.x+cos(a)*11;e.hz=P.z+sin(a)*11;e.wt=0;e.pause=0;say("Ular sizni qidiryapti. Butaga kiring!",2)}}if(G.t>this.T)end("win")},
   tg:()=>P.hid?[]:G.hides.length?[nearest(G.hides)]:[],mk:"Buta",tm(){return this.T-G.t},tx(){return"Vaqt tugaguncha topilmang"}},
  steal:{ic:"Maxfiy topshiriq",tip:["C tugmasi bilan egilib yuring: ancha kech sezishadi.","O‘q ovozi yaqindagilarni chaqiradi.","Bo‘ron kuchaygan payt eng yaxshi imkoniyat."],star:c=>100+c*10,
@@ -220,8 +231,8 @@ const T={
   up(dt){for(const o of left(G.ob)){o.g.rotation.y+=dt*2;if(holdAt(o,1.6,dt)){fin(o);o.g.visible=false;sfx("get");say(left(G.ob).length?"Olindi! Keyingisiga o‘ting":"Hammasi olindi. Gulxanga qayting!")}}if(!left(G.ob).length&&dist(P,HOME)<6)end("win")},tg:()=>left(G.ob).length?left(G.ob):[HOME],tx(){const l=left(G.ob).length;return l?`Yadrolar: ${G.ob.length-l}/${G.ob.length}`:"Gulxanga qayting"}},
  survive:{ic:"Omon qolish",tip:["Gulxan so‘nmasin: o‘tin olib kelib turing.","To‘lqinlar orasida o‘qlang va choy iching.","Gulxan oldida isinasiz, lekin juda yaqin borsangiz kuyasiz."],star:()=>0,
   init(c,k){this.T=70+c*7;G.wv=0;G.wt=5;G.wood=0;for(let i=0;i<4;i++){const p=spot(16,34,8);pick(p.x,p.z,"wood")}},
-  up(dt){const F=G.fires[0],c=G.m.c;F.fuel=max(0,F.fuel-dt*(1.7+c*.12));if(!F.fuel&&F.on){F.on=0;F.f.visible=false;say("Gulxan o‘chdi! O‘tin olib keling")}if(G.wood&&dist(P,F)<4.5){F.fuel=min(100,F.fuel+38*G.wood);G.wood=0;F.on=1;F.f.visible=true;sfx("get")}if(G.picks.filter(p=>p.k=="wood").length<3&&random()<dt*.3){const p=near(14,26);pick(p.x,p.z,"wood")}
-   G.wt-=dt;if(G.wt<=0&&this.T-G.t>8){G.wv++;G.wt=15-c*.3;const n=min(3+floor((G.wv+c)/2),8);const w=(G.wv+c)%3==1&&c+G.wv>1;if(w)sfx("howl");say(G.wv+"-to‘lqin"+(w?": bo‘rilar":""),1.8);if(alive().length<11)for(let i=0;i<n;i++){const p=near(28,38);spawn(w?"wolf":mix(c,i),p.x,p.z,{hunt:1,fight:1,aw:1,lx:P.x,lz:P.z})}}
+  up(dt){const F=G.fires[0],c=G.m.c;F.fuel=max(0,F.fuel-dt*(1.7+c*.12));if(!F.fuel&&F.on){F.on=0;G.fireOut=1;F.f.visible=false;say("Gulxan o‘chdi! O‘tin olib keling")}if(G.wood&&dist(P,F)<4.5){F.fuel=min(100,F.fuel+38*G.wood);G.wood=0;F.on=1;F.f.visible=true;sfx("get")}if(G.picks.filter(p=>p.k=="wood").length<3&&random()<dt*.3){const p=near(14,26);pick(p.x,p.z,"wood")}
+   G.wt-=dt;if(G.wt<=0&&this.T-G.t>8){G.wv++;G.wt=15-c*.3;const n=cnt(min(3+floor((G.wv+c)/2),8));const w=(G.wv+c)%3==1&&c+G.wv>1;if(w)sfx("howl");say(G.wv+"-to‘lqin"+(w?": bo‘rilar":""),1.8);if(alive().length<11)for(let i=0;i<n;i++){const p=near(28,38);spawn(w?"wolf":mix(c,i),p.x,p.z,{hunt:1,fight:1,aw:1,lx:P.x,lz:P.z})}}
    if(G.t>this.T)end("win")},tg:()=>G.wood?[HOME]:G.fires[0].fuel<55?[nearest(G.picks.filter(p=>p.k=="wood"))||HOME]:[],tm(){return this.T-G.t},tx(){return`Gulxan: ${Math.round(G.fires[0].fuel)}%${G.wood?", o‘tin: "+G.wood:""}`}},
  rescue:{ic:"Qutqaruv",tip:["Avval qorovullarni yo‘q qiling, keyin muzni eriting.","Muz qafas yonida turing: u o‘zi eriydi."],star:c=>110+c*12,
   init(c,k){G.ob=[];const n=2+floor((c+1)/3);for(let i=0;i<n;i++){const p=spot(28,64,20);const h=human("v"+i%4,["#b5533c","#3f7f5a","#7a5a96","#c98a2b"][i%4],["#33454f","#8a5a3c"][i%2]);p.h=h;p.o=put(SM.cage(),p.x,p.z);put(h.g,p.x,p.z);p.beam=beam(p);p.ph=0;G.ob.push(p);guards(p,2+floor(c/3),c)}},
@@ -238,7 +249,7 @@ const T={
   tg:()=>left(G.ob),tx(){return`Portlatildi: ${G.ob.filter(o=>o.gone).length}/${G.ob.length}`}},
  race:{ic:"Poyga",tip:["W: tezlik, S: tormoz, A va D: burilish.","Daraxtga urilish tezlikni ham, jonni ham oladi."],star:()=>0,
   init(c,k){G.gates=[];let a=0,x=0,z=5,L=0;const n=9+floor(c*.7);for(let i=0;i<n;i++){let nx,nz,q=0;do{const b=a+(G.rng()-.5)*(1.1+c*.05+q*.1);nx=x+sin(b)*24;nz=z+cos(b)*24;if(hypot(nx,nz)<68&&hypot(nx,nz)>16&&(!i||[.25,.5,.75].every(f=>hypot(lerp(x,nx,f),lerp(z,nz,f))>(q>40?11:15)))){a=b;break}}while(q++<60);L+=hypot(nx-x,nz-z);const p={x:nx,z:nz,ry:atan2(nx-x,nz-z)};p.o=put(SM.gate(),nx,nz,p.ry);G.gates.push(p);G.used.push({x:nx,z:nz,r:4});x=nx;z=nz}
-   G.gi=0;this.T=L/(10.8+c*.17)+13;this.S=this.T*.3;G.gates[0].beam=beam(G.gates[0])},
+   G.gi=0;this.T=(L/(10.8+c*.17)+13)*G.D.T;G.gates[0].beam=beam(G.gates[0])},
   up(dt){const g=G.gates[G.gi];if(g&&dist(P,g)<4.6){world.remove(g.beam);world.remove(g.o);sfx("get");G.gi++;G.coins++;const h=G.gates[G.gi];if(h)h.beam=beam(h);else return end("win")}if(G.t>this.T)end("lose","Vaqt tugadi")},tg:()=>G.gates[G.gi]?[G.gates[G.gi]]:[],tm(){return this.T-G.t},tx(){return`Darvoza: ${G.gi}/${G.gates.length}`}},
  boss:{ic:"Boss",tip:["U hujum qilishidan oldin harakatiga qarang.","Bo‘shliq tugmasi bilan dumalasangiz, zarar yetmaydi.","Yeti daraxt yoki toshga urilsa, gangib qoladi."],star:c=>110+c*14,
   init(c,k){spawnBoss(c==9||c%2?"mech":"yeti");G.used.push({x:0,z:-36,r:5})},
@@ -303,7 +314,7 @@ function step(dt){
  g.burn=fd<FIRE.on?2:fd<FIRE.near?1:0;if(g.burn){P.hp-=(g.burn>1?FIRE.hot:FIRE.warm)*dt;P.regen=max(P.regen,1.5);g.hurt=max(g.hurt,g.burn>1?.9:.5);g.burnT=(g.burnT||0)-dt;if(g.burnT<=0){g.burnT=.5;sfx("hurt");puff(P.x,P.y+.8,P.z,"#ff8a2a",g.burn>1?9:4,2);say(g.burn>1?"Olov ustidasiz! Tez chiqing!":"Kuyyapsiz! Olovdan uzoqroq turing",1.2)}if(P.hp<=0)end("lose","Gulxanda kuyib qoldingiz")}
  // sovuq
  const cold=(.62+m.c*.095)*(1+g.gust*.7)*(1-upl("coat")*.11)*(P.sled?.5:1)*(m.c==8?1.15:1);P.w=clamp(P.w+(warm?heat:-cold)*dt,0,100);if(P.w<=0){P.hp-=dt*7;P.regen=2;if(P.hp<=0)end("lose","Sovuqdan muzlab qoldingiz")}else if(P.w<25&&!g.cw){g.cw=1;say("Muzlayapsiz! Gulxan yoki choy toping")}if(P.w>50)g.cw=0;
- P.regen-=dt;if(P.regen<0&&P.hp<P.mhp)P.hp=min(P.mhp,P.hp+dt*(warm?14:5));
+ P.regen-=dt;if(P.regen<0&&P.hp<P.mhp)P.hp=min(P.mhp,P.hp+dt*(warm?G.D.rf:G.D.rg));
  // yig'iladigan narsalar
  g.picks=g.picks.filter(p=>{p.o.rotation.y+=dt*1.5;if(dist(P,p)>2)return true;if(p.k=="med"){if(P.hp>=P.mhp)return true;P.hp=min(P.mhp,P.hp+45);say("+45 jon",1.2)}else if(p.k=="tea"){if(P.w>88)return true;P.w=min(100,P.w+55);say("Issiq choy ichdingiz",1.4)}else if(p.k=="coin"){g.coins+=5}else if(p.k=="wood"){if(g.wood>=3)return true;g.wood++;say("O‘tin olindi. Gulxanga olib boring",1.4)}sfx("get");world.remove(p.o);return false});
  for(const e of g.en)if(!e.dead&&!e.gone){enemy(e,dt);if(g.over)return}
@@ -333,8 +344,8 @@ function body(dt){const u=P.u,s=P.mv>.3?sin(P.ph)*min(.85,P.mv*.13):0;u.g.visibl
  if(G.over=="lose"){u.g.rotation.x=-min(1.45,(1.6-G.overT)*3)}}
 function pet(dt){const w=G.pet;w.cd-=dt;let t=null,b=18;for(const e of G.en)if(!e.dead&&!e.boss&&!e.d.fly&&e.fight){const d=dist(w,e);if(d<b){b=d;t=e}}if(G.stealthy&&!G.spotted)t=null;const q=t||P,d=dist(w,q),st=t?1.5:3;if(d>st){const a=atan2(q.x-w.x,q.z-w.z),s=min(9.5,d*2.5);w.x+=sin(a)*s*dt;w.z+=cos(a)*s*dt;const p=push(w.x,w.z,.4);w.x=p.x;w.z=p.z;w.ry=a;w.ph+=dt*s*2;w.mv=1}else{w.mv=0;if(t&&w.cd<=0){w.cd=.9;hurtE(t,16+G.m.c*3,0,"pet")}}w.g.position.set(w.x,gy(w.x,w.z),w.z);w.g.rotation.y=w.ry||0;w.legs.forEach((l,i)=>l.rotation.x=w.mv?sin(w.ph)*(i==1||i==2?.8:-.8):0)}
 function fx(dt){const c=new T3.Color;for(let i=0;i<220;i++){const p=parts[i];if(p.l>0){p.l-=dt;p.vy-=7*dt;p.x+=(p.vx+G.wind.x*2*CC.storm)*dt;p.y+=p.vy*dt;p.z+=(p.vz+G.wind.z*2*CC.storm)*dt;const s=max(0,p.l/p.m)*1.4;partM.setMatrixAt(i,M4.makeScale(s,s,s).setPosition(p.x,p.y,p.z));if(p.n){p.n=0;partM.setColorAt(i,c.set(p.c));partM.instanceColor.needsUpdate=true}}else partM.setMatrixAt(i,Z4)}partM.instanceMatrix.needsUpdate=true;for(const t of tracers)if(t.l>0){t.l-=dt;t.material.opacity=t.l/.09;if(t.l<=0)t.visible=false}}
-function end(k,why){if(G.over)return;G.over=k;G.why=why;G.overT=k=="win"?1.5:1.7;inp.fire=inp.aim=0;sfx(k);if(k=="win"){say("Missiya bajarildi!",2);const m=G.m,t=T[m.t];let s=1;const st=t.star(m.c),three=t==T.race?t.T-G.t>=t.S*.5:st?G.t<=st:m.t=="hide"?!G.spotted:P.hp>=P.mhp*.5;if(three)s++;if(m.t=="steal"?!G.spotted:m.t=="hide"?P.hp>=P.mhp*.8:P.hp>=P.mhp*.4&&P.w>=30)s++;G.stars=s;const old=SV.stars[m.id]||0,first=!old;G.rw=(first?25+m.c*5:6)+max(0,s-old)*8;G.newGun=GUNS.findIndex(x=>first&&x.need==done()+1);SV.stars[m.id]=max(old,s);SV.coins+=G.coins+G.rw;save()}else{fails[G.id]=(fails[G.id]||0)+1;SV.coins+=floor(G.coins/2);save()}}
-const starTxt=m=>{const t=T[m.t],s=t.star(m.c);return[m.t=="race"?"Vaqtni tejab yetib boring":s?`${floor(s/60)}:${String(s%60).padStart(2,"0")} ichida bajaring`:m.t=="hide"?"Bir marta ham ko‘rinmang":"Joningiz yarmidan kam bo‘lmasin",m.t=="steal"?"Hech kimga ko‘rinmang":m.t=="hide"?"Deyarli jarohatsiz tugating":"Sog‘ va muzlamagan holda tugating"]};
+function end(k,why){if(G.over)return;G.over=k;G.why=why;G.overT=k=="win"?1.5:1.7;inp.fire=inp.aim=0;sfx(k);if(k=="win"){say("Missiya bajarildi!",2);const m=G.m,t=T[m.t];let s=1;const D=G.D,st=starT(m,D),h=P.hp/P.mhp;if(m.t=="race"?t.T-G.t>=t.T*D.tk:st?G.t<=st:m.t=="hide"?!G.spotted:h>=D.ok)s++;if(m.t=="steal"?!G.spotted:m.t=="survive"?!G.fireOut:m.t=="hide"?h>=min(.9,D.ok+.3):h>=D.ok&&P.w>=30)s++;G.stars=s;const md=SV.md[G.dk],old=md[m.id]||0,first=!SV.stars[m.id];G.coins=Math.round(G.coins*D.gm);G.rw=Math.round(((old?6:25+m.c*5)+max(0,s-old)*8)*D.gm);md[m.id]=max(old,s);G.newGun=GUNS.findIndex(x=>first&&x.need==done()+1);SV.stars[m.id]=max(SV.stars[m.id]||0,s);SV.coins+=G.coins+G.rw;save()}else{fails[G.id]=(fails[G.id]||0)+1;SV.coins+=floor(G.coins/2);save()}}
+const starTxt=m=>{const D=MODES[SV.diff],s=starT(m,D),pc=x=>Math.round(x*100);return[m.t=="race"?`Vaqtning kamida ${pc(D.tk)} foizi qolsin`:s?`${floor(s/60)}:${String(s%60).padStart(2,"0")} ichida bajaring`:m.t=="hide"?"Bir marta ham ko‘rinmang":`Oxirida jon ${pc(D.ok)}% dan kam bo‘lmasin`,m.t=="steal"?"Hech kimga ko‘rinmang":m.t=="survive"?"Gulxanni biror marta ham o‘chirmang":m.t=="hide"?`Oxirida jon ${pc(min(.9,D.ok+.3))}% dan kam bo‘lmasin`:`Oxirida jon ${pc(D.ok)}%, issiqlik 30% dan kam bo‘lmasin`]};
 
 /* ---------- chizish ---------- */
 const snowO=T3&&new T3.Vector3;
